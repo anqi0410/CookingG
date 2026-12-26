@@ -1,0 +1,2392 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>早安！巷口早餐店 3D</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1a1715;
+      font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      touch-action: none;
+    }
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .glass-panel {
+      background: rgba(24, 20, 18, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .glass-light {
+      background: rgba(255, 252, 246, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(180, 140, 100, 0.35);
+    }
+    .btn-press {
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+    .btn-press:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+    .nav-edge-btn {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      width: 44px;
+      height: 76px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(25, 21, 18, 0.72);
+      border: 1.5px solid rgba(255, 215, 130, 0.65);
+      color: #ffe082;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+    .nav-edge-btn:active {
+      transform: translateY(-50%) scale(0.92);
+    }
+    .float-toast {
+      position: fixed;
+      pointer-events: none;
+      z-index: 90;
+      font-weight: 900;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.75);
+      animation: floatUp 1.2s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.88); }
+      18% { opacity: 1; transform: translate(-50%, -10px) scale(1.06); }
+      100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); }
+    }
+    /* 3D projected labels */
+    #overlay-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      overflow: hidden;
+    }
+    .stock-badge {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(20, 20, 22, 0.88);
+      color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.65);
+      border-radius: 999px;
+      min-width: 24px;
+      height: 22px;
+      padding: 0 5px;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    }
+    .stock-badge.low {
+      background: #c62828;
+      border-color: #ffcdd2;
+    }
+    .bin-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(245, 245, 245, 0.92);
+      color: #222;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 10px;
+      font-weight: 900;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+      white-space: nowrap;
+    }
+    .cook-bar-wrap {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      width: 58px;
+      pointer-events: none;
+    }
+    .order-card {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      width: 142px;
+      pointer-events: none;
+    }
+    @keyframes pulseRed {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .burning-pulse {
+      animation: pulseRed 0.35s infinite;
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D WebGL Canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- 3D Projected Dynamic UI Layer (Stock Badges, Cook Bars, Order Cards) -->
+  <div id="overlay-layer"></div>
+
+  <!-- Top Compact Semi-Transparent HUD -->
+  <header class="fixed top-2 left-2 right-2 z-30 flex items-center justify-between gap-2 pointer-events-none">
+    <div class="glass-panel rounded-2xl px-3 py-1.5 flex items-center gap-2.5 text-white pointer-events-auto shadow-lg">
+      <div class="flex items-center gap-1.5">
+        <span class="text-amber-400 font-black text-sm">💰</span>
+        <span id="hud-cash" class="font-black text-sm sm:text-base tabular-nums text-amber-200">$500</span>
+      </div>
+      <div class="w-px h-4 bg-white/20"></div>
+      <div class="flex items-center gap-1 text-xs font-bold text-stone-200">
+        <span id="hud-day">第 1 天</span>
+        <span id="hud-shift" class="px-1.5 py-0.5 rounded bg-stone-700 text-stone-200 text-[10px]">休息中</span>
+      </div>
+      <div class="hidden sm:flex items-center gap-1 text-xs font-bold text-amber-300">
+        <span>★</span>
+        <span id="hud-atmos">1.0</span>
+        <span id="hud-combo" class="hidden ml-1 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px]">🔥x0</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 pointer-events-auto">
+      <button id="btn-shop" class="btn-press glass-panel rounded-xl px-2.5 py-1.5 text-xs font-black text-amber-200 flex items-center gap-1 shadow-lg">
+        <span>📦</span><span class="hidden sm:inline">進貨升級</span>
+      </button>
+      <button id="btn-sound" class="btn-press glass-panel rounded-xl px-2.5 py-1.5 text-xs font-black text-white shadow-lg" title="音效開關">🔊</button>
+      <button id="btn-fullscreen" class="btn-press glass-panel rounded-xl px-2.5 py-1.5 text-xs font-black text-sky-200 flex items-center gap-1 shadow-lg">
+        <span>⛶</span><span class="hidden md:inline">全螢幕</span>
+      </button>
+      <button id="btn-settings" class="btn-press glass-panel rounded-xl px-2.5 py-1.5 text-xs font-black text-stone-200 shadow-lg" title="設定與說明">⚙️</button>
+    </div>
+  </header>
+
+  <!-- Left / Right Scene Navigation Arrows -->
+  <button id="nav-to-dining" class="nav-edge-btn left-2" title="前往座位區">
+    <span class="text-2xl font-black leading-none">‹</span>
+    <span class="text-[10px] font-bold mt-1">座位</span>
+  </button>
+  <button id="nav-to-kitchen" class="nav-edge-btn right-2 hidden" title="返回廚房煎台">
+    <span class="text-2xl font-black leading-none">›</span>
+    <span class="text-[10px] font-bold mt-1">廚房</span>
+  </button>
+
+  <!-- Dining Room Bottom Controls (Only visible in Dining Scene) -->
+  <div id="dining-controls" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
+    <button id="btn-toggle-edit" class="btn-press glass-panel rounded-2xl px-4 py-2 text-xs sm:text-sm font-black text-amber-200 shadow-xl">
+      ✏️ 佈置模式：關
+    </button>
+    <button id="btn-furniture-shop" class="btn-press bg-amber-500 hover:bg-amber-400 text-stone-950 rounded-2xl px-4 py-2 text-xs sm:text-sm font-black shadow-xl">
+      🪑 家具商店
+    </button>
+  </div>
+
+  <!-- Selected Furniture Action Bar -->
+  <div id="furniture-action-bar" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-30 glass-panel rounded-2xl px-3 py-2 flex items-center gap-2 text-white shadow-2xl">
+    <span id="sel-furn-name" class="text-xs font-black text-amber-200 px-1">紅圓桌</span>
+    <button id="btn-furn-rotate" class="btn-press bg-sky-600 rounded-xl px-3 py-1.5 text-xs font-black">↻ 旋轉 90°</button>
+    <button id="btn-furn-store" class="btn-press bg-rose-600 rounded-xl px-3 py-1.5 text-xs font-black">📦 收回</button>
+    <button id="btn-furn-done" class="btn-press bg-stone-600 rounded-xl px-2.5 py-1.5 text-xs font-black">✓</button>
+  </div>
+
+  <!-- Onboarding Hint Banner (Non-intrusive, dismissible) -->
+  <div id="hint-banner" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-25 glass-panel rounded-2xl px-3.5 py-2 text-xs text-stone-100 flex items-center gap-2.5 max-w-[92vw] shadow-xl">
+    <span class="text-amber-300 text-base">💡</span>
+    <span id="hint-text" class="font-medium leading-snug">點上方「休息中」招牌開始營業！拖曳食材到煎台，用木柄煎鏟翻面，盛盤後拖給客人！</span>
+    <button id="btn-dismiss-hint" class="text-stone-400 hover:text-white font-black px-1">✕</button>
+  </div>
+
+  <!-- Restock & Upgrade Modal -->
+  <div id="modal-shop" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="glass-light rounded-3xl max-w-lg w-full max-h-[84vh] overflow-y-auto p-5 text-stone-800 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-black text-red-800">📦 進貨與設備升級</h2>
+        <button id="close-shop" class="btn-press bg-stone-200 rounded-xl px-3 py-1 text-sm font-black">✕</button>
+      </div>
+      <div class="text-xs font-bold text-stone-600 mb-2">食材進貨（每份補貨 +20）</div>
+      <div id="restock-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4"></div>
+      <div class="text-xs font-bold text-stone-600 mb-2">廚房升級</div>
+      <div id="upgrade-list" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- Furniture Shop Modal -->
+  <div id="modal-furniture" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="glass-light rounded-3xl max-w-xl w-full max-h-[84vh] overflow-y-auto p-5 text-stone-800 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-black text-emerald-800">🪑 座位區家具商店</h2>
+        <button id="close-furniture" class="btn-press bg-stone-200 rounded-xl px-3 py-1 text-sm font-black">✕</button>
+      </div>
+      <p class="text-xs text-stone-600 mb-3">擺放家具可提升「店面氣氛 ★」，讓客人給更多小費！</p>
+      <div id="furniture-shop-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- Settings & Guide Modal -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="glass-light rounded-3xl max-w-md w-full p-5 text-stone-800 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-black text-stone-800">⚙️ 遊戲說明與設定</h2>
+        <button id="close-settings" class="btn-press bg-stone-200 rounded-xl px-3 py-1 text-sm font-black">✕</button>
+      </div>
+      <div class="space-y-2 text-xs text-stone-700 bg-amber-50/80 border border-amber-200 rounded-2xl p-3 mb-4 leading-relaxed">
+        <div><b>1. 開始營業：</b>點擊 3D 畫面頂端的黑色「休息中」招牌即可開店。</div>
+        <div><b>2. 煎台料理：</b>從不鏽鋼備料盒<b>拖曳食材</b>到下方大煎台；將<b>木柄煎鏟</b>拖過食材即可翻面加速熟成。</div>
+        <div><b>3. 組合與擠醬：</b>可把食材疊放組合（如 蛋餅皮+雞蛋=蛋餅、吐司+豬排=豬排吐司），也可拖曳<b>醬油膏/辣椒醬/番茄醬</b>到料理上擠醬。</div>
+        <div><b>4. 裝盤出餐：</b>點選白色盤子(內用)或外帶盒(外帶)放到出餐墊，把煎好的料理拖到盤上，最後將整盤拖給櫃檯客人！大冰奶點右側飲料杯即可準備。</div>
+        <div><b>5. 丟棄焦物：</b>煎焦的料理直接拖進右下角綠色「垃圾」桶。</div>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <button id="btn-reset-save" class="btn-press bg-rose-100 border border-rose-300 text-rose-800 rounded-xl px-3 py-2 text-xs font-black">
+          🗑️ 重置存檔
+        </button>
+        <button id="btn-close-settings-ok" class="btn-press bg-stone-800 text-white rounded-xl px-5 py-2 text-xs font-black">
+          知道了
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. GAME DATA, CONFIG & SAVE SYSTEM
+    // =========================================================================
+    const SAVE_KEY = 'morning_breakfast_3d_v1';
+
+    const INGREDIENTS = [
+      { id: 'crepe',   name: '蛋餅皮', color: '#f3e5ab', cooked: '#d9a441', cost: 20 },
+      { id: 'egg',     name: '雞蛋',   color: '#fff8e1', cooked: '#f4c430', cost: 20 },
+      { id: 'radish',  name: '蘿蔔糕', color: '#f5f0e6', cooked: '#c68642', cost: 25 },
+      { id: 'pork',    name: '豬排',   color: '#b55239', cooked: '#6e301d', cost: 35 },
+      { id: 'bacon',   name: '培根',   color: '#c94c4c', cooked: '#7a2520', cost: 30 },
+      { id: 'cheese',  name: '起司',   color: '#ffb703', cooked: '#fb8500', cost: 25 },
+      { id: 'noodle',  name: '鐵板麵', color: '#e9c46a', cooked: '#b57c2e', cost: 30 },
+      { id: 'toast',   name: '吐司',   color: '#f4e1c1', cooked: '#c98e4b', cost: 20 },
+    ];
+
+    const RECIPES = [
+      { id: 'eggpie',     name: '原味蛋餅',   price: 35, req: ['crepe', 'egg'] },
+      { id: 'eggpie_ch',  name: '起司蛋餅',   price: 45, req: ['crepe', 'egg', 'cheese'] },
+      { id: 'eggpie_bc',  name: '培根蛋餅',   price: 50, req: ['crepe', 'egg', 'bacon'] },
+      { id: 'radish',     name: '香煎蘿蔔糕', price: 40, req: ['radish'] },
+      { id: 'radish_egg', name: '蘿蔔糕加蛋', price: 50, req: ['radish', 'egg'] },
+      { id: 'noodle',     name: '鐵板麵',     price: 55, req: ['noodle'] },
+      { id: 'noodle_egg', name: '鐵板麵加蛋', price: 65, req: ['noodle', 'egg'] },
+      { id: 'pork_toast', name: '豬排吐司',   price: 50, req: ['toast', 'pork'] },
+      { id: 'bacon_egg',  name: '培根蛋',     price: 45, req: ['bacon', 'egg'] },
+    ];
+
+    const FURNITURE_CATALOG = [
+      { id: 'red_table',  name: '紅圓桌',     price: 120, atmos: 0.4, icon: '🔴' },
+      { id: 'red_stool',  name: '紅塑膠凳',   price: 40,  atmos: 0.15, icon: '🪑' },
+      { id: 'fridge',     name: '飲料冰箱',   price: 220, atmos: 0.7, icon: '🧊' },
+      { id: 'xmas_tree',  name: '金色聖誕樹', price: 280, atmos: 0.9, icon: '🎄' },
+      { id: 'duck',       name: '黃色小鴨',   price: 80,  atmos: 0.3, icon: '🦆' },
+      { id: 'snowman',    name: '小雪人',     price: 90,  atmos: 0.35, icon: '⛄' },
+      { id: 'lucky_cat',  name: '招財貓擺飾', price: 160, atmos: 0.55, icon: '🐱' },
+      { id: 'plant',      name: '發財樹盆栽', price: 110, atmos: 0.4, icon: '🪴' },
+      { id: 'fan',        name: '懷舊立扇',   price: 130, atmos: 0.45, icon: '🌀' },
+    ];
+
+    const DEFAULT_FURNITURE = [
+      { uid: 'f1', type: 'red_table', x: -2.0, z: -1.4, rot: 0, num: 1 },
+      { uid: 'f2', type: 'red_stool', x: -3.0, z: -1.4, rot: 0 },
+      { uid: 'f3', type: 'red_stool', x: -1.0, z: -1.4, rot: 0 },
+      { uid: 'f4', type: 'red_table', x: 1.6,  z: -1.4, rot: 0, num: 2 },
+      { uid: 'f5', type: 'red_stool', x: 0.6,  z: -1.4, rot: 0 },
+      { uid: 'f6', type: 'red_stool', x: 2.6,  z: -1.4, rot: 0 },
+      { uid: 'f7', type: 'red_table', x: -0.2, z: 1.3,  rot: 0, num: 3 },
+      { uid: 'f8', type: 'red_stool', x: -1.2, z: 1.3,  rot: 0 },
+      { uid: 'f9', type: 'red_stool', x: 0.8,  z: 1.3,  rot: 0 },
+      { uid: 'f10', type: 'fridge',   x: 3.6,  z: -2.4, rot: -Math.PI / 2 },
+      { uid: 'f11', type: 'xmas_tree',x: 2.6,  z: -3.4, rot: 0 },
+      { uid: 'f12', type: 'duck',     x: -3.5, z: -3.2, rot: 0.4 },
+      { uid: 'f13', type: 'snowman',  x: -2.8, z: -3.4, rot: 0.2 },
+    ];
+
+    function getDefaultSave() {
+      const stock = {};
+      INGREDIENTS.forEach(i => stock[i.id] = 45);
+      return {
+        cash: 500,
+        day: 1,
+        served: 0,
+        stock,
+        upgrades: { heatStability: 1, tipBonus: 1 },
+        furniture: JSON.parse(JSON.stringify(DEFAULT_FURNITURE)),
+      };
+    }
+
+    let save = loadSave();
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return getDefaultSave();
+        const p = JSON.parse(raw);
+        const def = getDefaultSave();
+        return {
+          ...def,
+          ...p,
+          stock: { ...def.stock, ...(p.stock || {}) },
+          upgrades: { ...def.upgrades, ...(p.upgrades || {}) },
+          furniture: Array.isArray(p.furniture) ? p.furniture : def.furniture,
+        };
+      } catch {
+        return getDefaultSave();
+      }
+    }
+    function persistSave() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
+    }
+
+    // =========================================================================
+    // 2. PROCEDURAL WEB AUDIO API SOUND ENGINE
+    // =========================================================================
+    class AudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.sizzleGain = null;
+        this.sizzleStarted = false;
+      }
+      unlock() {
+        if (this.muted) return;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        if (this.ctx && !this.sizzleStarted) {
+          this.startSizzleLoop();
+        }
+      }
+      startSizzleLoop() {
+        try {
+          const bufSize = this.ctx.sampleRate * 2;
+          const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * 0.45;
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 2600;
+          filter.Q.value = 0.9;
+          const gain = this.ctx.createGain();
+          gain.gain.value = 0;
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          src.start();
+          this.sizzleGain = gain;
+          this.sizzleStarted = true;
+        } catch {}
+      }
+      setSizzleLevel(level) {
+        if (!this.sizzleGain || !this.ctx) return;
+        const target = this.muted ? 0 : Math.min(0.11, level * 0.035);
+        this.sizzleGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.12);
+      }
+      tone(freq, dur = 0.1, type = 'sine', vol = 0.12, endFreq = null) {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, this.ctx.currentTime + dur);
+        g.gain.setValueAtTime(vol, this.ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + dur);
+      }
+      eggCrack() {
+        this.tone(900, 0.04, 'triangle', 0.14, 300);
+        setTimeout(() => this.tone(520, 0.06, 'sine', 0.09, 220), 40);
+      }
+      spatulaScrape() {
+        this.tone(1200, 0.08, 'sawtooth', 0.045, 760);
+        this.tone(420, 0.09, 'triangle', 0.1, 680);
+      }
+      sauceSquish() {
+        this.tone(240, 0.11, 'sine', 0.12, 130);
+      }
+      plateClink() {
+        this.tone(1350, 0.07, 'sine', 0.09, 1100);
+      }
+      cashRegister() {
+        this.tone(1046, 0.09, 'triangle', 0.14);
+        setTimeout(() => this.tone(1318, 0.12, 'triangle', 0.15), 80);
+        setTimeout(() => this.tone(1568, 0.22, 'sine', 0.16), 160);
+      }
+      bell() {
+        this.tone(880, 0.22, 'sine', 0.13);
+      }
+      trashThud() {
+        this.tone(160, 0.16, 'square', 0.08, 70);
+      }
+    }
+    const audio = new AudioEngine();
+
+    // =========================================================================
+    // 3. PROCEDURAL CANVAS TEXTURE GENERATORS (NO EXTERNAL IMAGES)
+    // =========================================================================
+    function makeCanvasTex(w, h, drawFn, repeatX = 1, repeatY = 1) {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      drawFn(ctx, w, h);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeatX, repeatY);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    const TEX = {};
+    function initTextures() {
+      // 1. Glossy white square ceramic wall tiles with subtle grey grout
+      TEX.wallTile = makeCanvasTex(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#eceef0';
+        ctx.fillRect(0, 0, w, h);
+        const n = 4, s = w / n;
+        for (let y = 0; y < n; y++) {
+          for (let x = 0; x < n; x++) {
+            const g = ctx.createLinearGradient(x*s, y*s, (x+1)*s, (y+1)*s);
+            g.addColorStop(0, '#ffffff');
+            g.addColorStop(1, '#e4e7ea');
+            ctx.fillStyle = g;
+            ctx.fillRect(x*s + 2, y*s + 2, s - 4, s - 4);
+          }
+        }
+        ctx.strokeStyle = '#b4bac0';
+        ctx.lineWidth = 3;
+        for (let i = 0; i <= n; i++) {
+          ctx.beginPath(); ctx.moveTo(i*s, 0); ctx.lineTo(i*s, h); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, i*s); ctx.lineTo(w, i*s); ctx.stroke();
+        }
+      }, 4, 2);
+
+      // 2. Beige square ceramic floor tiles
+      TEX.floorTile = makeCanvasTex(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#cfc5b7';
+        ctx.fillRect(0, 0, w, h);
+        const n = 2, s = w / n;
+        for (let y = 0; y < n; y++) {
+          for (let x = 0; x < n; x++) {
+            const v = (x + y) % 2 === 0 ? '#dcd3c6' : '#d6ccbe';
+            ctx.fillStyle = v;
+            ctx.fillRect(x*s + 2, y*s + 2, s - 4, s - 4);
+            // subtle speckle
+            ctx.fillStyle = 'rgba(110,95,80,0.06)';
+            for (let k = 0; k < 25; k++) {
+              ctx.fillRect(x*s + Math.random()*s, y*s + Math.random()*s, 3, 3);
+            }
+          }
+        }
+        ctx.strokeStyle = '#9c9284';
+        ctx.lineWidth = 4;
+        for (let i = 0; i <= n; i++) {
+          ctx.beginPath(); ctx.moveTo(i*s, 0); ctx.lineTo(i*s, h); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, i*s); ctx.lineTo(w, i*s); ctx.stroke();
+        }
+      }, 6, 6);
+
+      // 3. Seasoned dark cast-iron griddle surface with oil sheen & heat marks
+      TEX.griddle = makeCanvasTex(512, 512, (ctx, w, h) => {
+        const g = ctx.createRadialGradient(w*0.5, h*0.52, 40, w*0.5, h*0.5, 320);
+        g.addColorStop(0, '#5a4231');
+        g.addColorStop(0.45, '#463428');
+        g.addColorStop(1, '#26211e');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        // Oily glossy patches
+        for (let i = 0; i < 36; i++) {
+          const rx = Math.random() * w, ry = Math.random() * h;
+          const rad = 18 + Math.random() * 55;
+          const og = ctx.createRadialGradient(rx, ry, 2, rx, ry, rad);
+          og.addColorStop(0, 'rgba(180, 145, 105, 0.16)');
+          og.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = og;
+          ctx.beginPath(); ctx.arc(rx, ry, rad, 0, Math.PI*2); ctx.fill();
+        }
+        // Subtle scrape lines
+        ctx.strokeStyle = 'rgba(255,240,220,0.05)';
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < 40; i++) {
+          ctx.beginPath();
+          const x = Math.random()*w, y = Math.random()*h;
+          ctx.moveTo(x, y); ctx.lineTo(x + (Math.random()-0.5)*90, y + (Math.random()-0.5)*40);
+          ctx.stroke();
+        }
+      });
+
+      // 4. Signboard textures (Closed / Open)
+      TEX.signClosed = makeCanvasTex(512, 220, (ctx, w, h) => {
+        ctx.fillStyle = '#1e1e20';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#d4d4d8';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(10, 10, w-20, h-20);
+        ctx.fillStyle = '#f4f4f5';
+        ctx.font = '900 92px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('休息中', w/2, h*0.44);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '700 28px "Noto Sans TC", sans-serif';
+        ctx.fillText('點招牌開始營業', w/2, h*0.80);
+      });
+
+      TEX.signOpen = makeCanvasTex(512, 220, (ctx, w, h) => {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#b91c1c');
+        g.addColorStop(1, '#7f1d1d');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(10, 10, w-20, h-20);
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '900 92px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('營業中', w/2, h*0.44);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 26px "Noto Sans TC", sans-serif';
+        ctx.fillText('早安！歡迎光臨', w/2, h*0.80);
+      });
+
+      // 5. Taiwanese Menu Board
+      TEX.menuBoard = makeCanvasTex(320, 400, (ctx, w, h) => {
+        ctx.fillStyle = '#fffdf7';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#c62828';
+        ctx.fillRect(0, 0, w, 68);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 34px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('本店菜單', w/2, 46);
+        const rows = [
+          ['蛋餅', '$35'], ['蘿蔔糕', '$40'], ['鐵板麵', '$55'],
+          ['豬排吐司', '$50'], ['培根蛋', '$45'], ['大冰奶', '$25']
+        ];
+        ctx.textAlign = 'left';
+        rows.forEach((r, i) => {
+          const y = 114 + i * 44;
+          ctx.fillStyle = '#292524';
+          ctx.font = '700 26px "Noto Sans TC", sans-serif';
+          ctx.fillText(r[0], 24, y);
+          ctx.fillStyle = '#b91c1c';
+          ctx.textAlign = 'right';
+          ctx.fillText(r[1], w - 24, y);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#e7e5e4';
+          ctx.fillRect(20, y + 12, w - 40, 2);
+        });
+      });
+
+      // 6. Kraft Takeout Box Top
+      TEX.takeoutBox = makeCanvasTex(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#d4a36a';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#b07d46';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(8, 8, w-16, h-16);
+        ctx.strokeStyle = '#c62828';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(58, 86, 140, 84);
+        ctx.fillStyle = '#c62828';
+        ctx.font = '900 54px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('外帶', w/2, h/2 + 2);
+      });
+
+      // 7. Sauce bottle labels
+      TEX.labelSoy = makeCanvasTex(256, 128, (ctx, w, h) => {
+        ctx.fillStyle = '#f8f4ec'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#3e2723'; ctx.font = '900 44px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('醬油膏', w/2, h/2);
+      });
+      TEX.labelChili = makeCanvasTex(256, 128, (ctx, w, h) => {
+        ctx.fillStyle = '#fff5f5'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#c62828'; ctx.font = '900 44px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('辣椒醬', w/2, h/2);
+      });
+      TEX.labelKetchup = makeCanvasTex(256, 128, (ctx, w, h) => {
+        ctx.fillStyle = '#fff8e1'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#d84315'; ctx.font = '900 44px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('番茄醬', w/2, h/2);
+      });
+
+      // 8. Green Trash Bin Lid
+      TEX.trashLid = makeCanvasTex(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#7cb342';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#aed581';
+        ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.arc(w/2, h/2, 114, 0, Math.PI*2); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(92, 62, 72, 12);
+        ctx.fillRect(102, 78, 52, 62);
+        ctx.font = '900 48px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('垃圾', w/2, 204);
+      });
+
+      // 9. Delivery Tablet Screen
+      TEX.tabletIdle = makeCanvasTex(256, 160, (ctx, w, h) => {
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#f97316'; ctx.fillRect(0, 0, w, 34);
+        ctx.fillStyle = '#fff'; ctx.font = '700 18px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'left'; ctx.fillText('早安外送平板', 12, 23);
+        ctx.fillStyle = '#334155'; ctx.font = '900 28px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center'; ctx.fillText('等新訂單...', w/2, 102);
+      });
+
+      // 10. Wall Calendar "26"
+      TEX.calendar = makeCanvasTex(160, 200, (ctx, w, h) => {
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#c62828'; ctx.fillRect(0, 0, w, 46);
+        ctx.fillStyle = '#ffffff'; ctx.font = '700 22px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center'; ctx.fillText('十二月', w/2, 31);
+        ctx.fillStyle = '#b91c1c'; ctx.font = '900 84px "Noto Sans TC", sans-serif';
+        ctx.fillText('26', w/2, 146);
+      });
+
+      // 11. Analog Clock
+      TEX.clock = makeCanvasTex(200, 200, (ctx, w, h) => {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(100, 100, 94, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = '#6d4c41'; ctx.lineWidth = 10; ctx.stroke();
+        ctx.fillStyle = '#222';
+        for (let i = 0; i < 12; i++) {
+          const a = i * Math.PI / 6;
+          ctx.beginPath(); ctx.arc(100 + Math.cos(a)*74, 100 + Math.sin(a)*74, 4, 0, Math.PI*2); ctx.fill();
+        }
+        ctx.strokeStyle = '#111'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(100, 100); ctx.lineTo(100, 48); ctx.stroke();
+        ctx.strokeStyle = '#c62828'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(100, 100); ctx.lineTo(140, 118); ctx.stroke();
+      });
+
+      // 12. Mint Fridge Side with cute egg stickers
+      TEX.fridgeSide = makeCanvasTex(256, 384, (ctx, w, h) => {
+        ctx.fillStyle = '#8be0cf'; ctx.fillRect(0, 0, w, h);
+        // Cute fried egg stickers
+        [[65, 110], [175, 170], [85, 250], [180, 310]].forEach(([x, y]) => {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath(); ctx.arc(x+2, y+1, 10, 0, Math.PI*2); ctx.fill();
+        });
+      });
+
+      // 13. Milk Tea Cup
+      TEX.milkTea = makeCanvasTex(128, 128, (ctx, w, h) => {
+        ctx.fillStyle = '#d4a373'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 36, w, 46);
+        ctx.fillStyle = '#7c2d12'; ctx.font = '900 26px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center'; ctx.fillText('大冰奶', w/2, 68);
+      });
+    }
+
+    // =========================================================================
+    // 4. THREE.JS RENDERER, CAMERAS & TWO SCENES
+    // =========================================================================
+    let renderer, kitchenScene, diningScene, kitchenCam, diningCam;
+    let currentView = 'kitchen'; // 'kitchen' | 'dining'
+    let shopOpen = false;
+    let combo = 0;
+
+    // Kitchen interactive references
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.95);
+    let dropRingMesh;
+
+    let signMesh, luckyCatArm, trashLidMesh, platingMatPos = new THREE.Vector3(-2.35, 0.96, -0.35);
+    let binMeshes = [];
+    let sauceMeshes = [];
+    let spatulaMesh, spatulaHome = new THREE.Vector3(1.15, 0.98, 1.85);
+    let plateStackMesh, boxStackMesh, drinkDispenserMesh, trashBinMesh;
+
+    let griddleItems = []; // { id, mesh, baseType, toppings[], sauces[], cook:0..130, flipped:false, burnt:false, hitBox }
+    let activePlate = null; // { mode:'dinein'|'takeout', mesh, items:[], sauces:[], hasDrink:false }
+    let customers = []; // { id, slotIdx, group, recipe, mode, wantSauce, wantDrink, patience, maxPatience }
+    let steamParticles = [];
+
+    // Dining room interactive references
+    let diningEditMode = false;
+    let diningGridHelper = null;
+    let diningFurnitureMeshes = []; // { uid, data, group }
+    let selectedFurniture = null;
+    let diningDiners = [];
+    let diningCoins = [];
+
+    // Dragging state
+    let dragState = null;
+
+    function initThree() {
+      const canvas = document.getElementById('game-canvas');
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+
+      initTextures();
+
+      // Kitchen Scene & Camera
+      kitchenScene = new THREE.Scene();
+      kitchenScene.background = new THREE.Color('#221e1b');
+      kitchenCam = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 50);
+      updateCameraForAspect();
+
+      // Dining Scene & Camera
+      diningScene = new THREE.Scene();
+      diningScene.background = new THREE.Color('#252220');
+      diningCam = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 60);
+      diningCam.position.set(0, 6.2, 6.4);
+      diningCam.lookAt(0, 0.4, -0.8);
+
+      buildKitchenScene();
+      buildDiningScene();
+      rebuildDiningFurniture();
+    }
+
+    function updateCameraForAspect() {
+      const aspect = window.innerWidth / window.innerHeight;
+      if (aspect < 0.85) {
+        // Portrait iPad / Mobile
+        kitchenCam.fov = 56;
+        kitchenCam.position.set(0, 6.6, 5.2);
+        kitchenCam.lookAt(0, 0.7, 0.25);
+        diningCam.fov = 58;
+        diningCam.position.set(0, 6.8, 7.6);
+        diningCam.lookAt(0, 0.3, -0.6);
+      } else {
+        // Landscape iPad / Desktop
+        kitchenCam.fov = 43;
+        kitchenCam.position.set(0, 5.4, 4.35);
+        kitchenCam.lookAt(0, 0.8, 0.15);
+        diningCam.fov = 46;
+        diningCam.position.set(0, 5.8, 6.1);
+        diningCam.lookAt(0, 0.4, -0.8);
+      }
+      kitchenCam.aspect = aspect;
+      kitchenCam.updateProjectionMatrix();
+      diningCam.aspect = aspect;
+      diningCam.updateProjectionMatrix();
+    }
+
+    // =========================================================================
+    // 5. BUILD KITCHEN 3D SCENE
+    // =========================================================================
+    function buildKitchenScene() {
+      // Warm cozy eatery lighting
+      const hemi = new THREE.HemisphereLight(0xfff5e4, 0x3b2f28, 0.75);
+      kitchenScene.add(hemi);
+
+      const keyLight = new THREE.DirectionalLight(0xfff1d6, 1.15);
+      keyLight.position.set(2.5, 8.5, 4.0);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.camera.near = 1;
+      keyLight.shadow.camera.far = 20;
+      keyLight.shadow.camera.left = -6;
+      keyLight.shadow.camera.right = 6;
+      keyLight.shadow.camera.top = 6;
+      keyLight.shadow.camera.bottom = -6;
+      keyLight.shadow.bias = -0.0005;
+      kitchenScene.add(keyLight);
+
+      const griddleGlow = new THREE.PointLight(0xffaa66, 0.65, 8);
+      griddleGlow.position.set(-0.3, 2.5, 1.2);
+      kitchenScene.add(griddleGlow);
+
+      // White tiled backsplash wall
+      const backWall = new THREE.Mesh(
+        new THREE.PlaneGeometry(14, 7),
+        new THREE.MeshStandardMaterial({ map: TEX.wallTile, roughness: 0.28, metalness: 0.05 })
+      );
+      backWall.position.set(0, 1.6, -2.55);
+      backWall.receiveShadow = true;
+      kitchenScene.add(backWall);
+
+      // Dark slate counter base
+      const counterBase = new THREE.Mesh(
+        new THREE.BoxGeometry(10.5, 0.9, 5.2),
+        new THREE.MeshStandardMaterial({ color: '#2b2d30', roughness: 0.55, metalness: 0.2 })
+      );
+      counterBase.position.set(0, 0.42, 0.2);
+      counterBase.receiveShadow = true;
+      kitchenScene.add(counterBase);
+
+      // Upper Storefront Counter Partition (Red & White)
+      const topShelf = new THREE.Mesh(
+        new THREE.BoxGeometry(9.6, 0.16, 1.1),
+        new THREE.MeshStandardMaterial({ color: '#8d9399', roughness: 0.35, metalness: 0.45 })
+      );
+      topShelf.position.set(0, 2.25, -2.05);
+      topShelf.castShadow = true; topShelf.receiveShadow = true;
+      kitchenScene.add(topShelf);
+
+      const redBackdrop = new THREE.Mesh(
+        new THREE.BoxGeometry(9.6, 1.3, 0.15),
+        new THREE.MeshStandardMaterial({ color: '#b71c1c', roughness: 0.45 })
+      );
+      redBackdrop.position.set(0, 2.9, -2.55);
+      kitchenScene.add(redBackdrop);
+
+      // Clickable Hanging Signboard ("休息中" -> "營業中")
+      signMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(2.15, 0.92, 0.1),
+        new THREE.MeshStandardMaterial({ map: TEX.signClosed, roughness: 0.35 })
+      );
+      signMesh.position.set(0.3, 2.88, -2.18);
+      signMesh.castShadow = true;
+      signMesh.userData = { interact: 'sign' };
+      kitchenScene.add(signMesh);
+
+      // Menu Board on right
+      const menuBoard = new THREE.Mesh(
+        new THREE.BoxGeometry(1.15, 1.35, 0.06),
+        new THREE.MeshStandardMaterial({ map: TEX.menuBoard, roughness: 0.4 })
+      );
+      menuBoard.position.set(2.35, 3.0, -2.35);
+      kitchenScene.add(menuBoard);
+
+      // Delivery Order Tablet on right of upper shelf
+      const tablet = new THREE.Mesh(
+        new THREE.BoxGeometry(0.88, 0.58, 0.08),
+        new THREE.MeshStandardMaterial({ map: TEX.tabletIdle, roughness: 0.2 })
+      );
+      tablet.position.set(2.45, 2.55, -1.78);
+      tablet.rotation.x = -0.25;
+      kitchenScene.add(tablet);
+
+      // Black Lucky Cat (招財貓) on left of upper shelf
+      const catGroup = new THREE.Group();
+      catGroup.position.set(-2.2, 2.48, -1.8);
+      const catBody = new THREE.Mesh(
+        new THREE.SphereGeometry(0.22, 16, 14),
+        new THREE.MeshStandardMaterial({ color: '#1c1917', roughness: 0.25, metalness: 0.15 })
+      );
+      catBody.scale.set(1, 1.25, 0.95);
+      catGroup.add(catBody);
+      const catBell = new THREE.Mesh(
+        new THREE.SphereGeometry(0.06, 10, 10),
+        new THREE.MeshStandardMaterial({ color: '#fbbf24', metalness: 0.8, roughness: 0.2 })
+      );
+      catBell.position.set(0, -0.02, 0.2);
+      catGroup.add(catBell);
+      luckyCatArm = new THREE.Mesh(
+        new THREE.CapsuleGeometry ? new THREE.CylinderGeometry(0.05, 0.05, 0.22, 8) : new THREE.CylinderGeometry(0.05, 0.05, 0.22, 8),
+        new THREE.MeshStandardMaterial({ color: '#1c1917', roughness: 0.25 })
+      );
+      luckyCatArm.position.set(0.2, 0.12, 0.08);
+      catGroup.add(luckyCatArm);
+      kitchenScene.add(catGroup);
+
+      // Middle Shelf: White Plates Stack (內用盤)
+      plateStackMesh = new THREE.Group();
+      plateStackMesh.position.set(-2.35, 0.92, -1.05);
+      for (let i = 0; i < 4; i++) {
+        const p = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.46, 0.36, 0.06, 24),
+          new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.18, metalness: 0.05 })
+        );
+        p.position.y = i * 0.055;
+        p.castShadow = true; p.receiveShadow = true;
+        plateStackMesh.add(p);
+      }
+      plateStackMesh.userData = { interact: 'plate_stack' };
+      kitchenScene.add(plateStackMesh);
+
+      // Middle Shelf: Kraft Takeout Boxes Stack (外帶盒)
+      boxStackMesh = new THREE.Group();
+      boxStackMesh.position.set(-0.65, 0.94, -1.05);
+      for (let i = 0; i < 3; i++) {
+        const b = new THREE.Mesh(
+          new THREE.BoxGeometry(0.95, 0.16, 0.72),
+          new THREE.MeshStandardMaterial({ map: TEX.takeoutBox, roughness: 0.72 })
+        );
+        b.position.y = i * 0.17;
+        b.rotation.y = (i - 1) * 0.04;
+        b.castShadow = true; b.receiveShadow = true;
+        boxStackMesh.add(b);
+      }
+      boxStackMesh.userData = { interact: 'box_stack' };
+      kitchenScene.add(boxStackMesh);
+
+      // Active Plating Mat (highlighted subtle mat where active plate/box sits)
+      const matMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.15, 0.88),
+        new THREE.MeshStandardMaterial({ color: '#3f444a', roughness: 0.8 })
+      );
+      matMesh.rotation.x = -Math.PI / 2;
+      matMesh.position.set(platingMatPos.x, 0.88, platingMatPos.z);
+      kitchenScene.add(matMesh);
+
+      // Squeeze Sauce Bottles (醬油膏, 辣椒醬, 番茄醬)
+      const sauces = [
+        { id: 'soy',     name: '醬油膏', color: '#2b1810', cap: '#dc2626', tex: TEX.labelSoy, x: 0.75 },
+        { id: 'chili',   name: '辣椒醬', color: '#dc2626', cap: '#ef4444', tex: TEX.labelChili, x: 1.42 },
+        { id: 'ketchup', name: '番茄醬', color: '#e65100', cap: '#f59e0b', tex: TEX.labelKetchup, x: 2.08 },
+      ];
+      sauceMeshes = [];
+      sauces.forEach(s => {
+        const g = new THREE.Group();
+        const home = new THREE.Vector3(s.x, 0.88, -1.05);
+        g.position.copy(home);
+        const body = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.16, 0.17, 0.62, 16),
+          new THREE.MeshStandardMaterial({ color: s.color, roughness: 0.22, metalness: 0.05 })
+        );
+        body.position.y = 0.31; body.castShadow = true;
+        g.add(body);
+        const label = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.166, 0.166, 0.28, 16, 1, true, -1.1, 2.2),
+          new THREE.MeshStandardMaterial({ map: s.tex, roughness: 0.4 })
+        );
+        label.position.y = 0.32;
+        g.add(label);
+        const nozzle = new THREE.Mesh(
+          new THREE.ConeGeometry(0.11, 0.24, 14),
+          new THREE.MeshStandardMaterial({ color: s.cap, roughness: 0.3 })
+        );
+        nozzle.position.y = 0.72;
+        g.add(nozzle);
+        // Generous hit cylinder
+        const hit = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.28, 0.28, 0.95, 10),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hit.position.y = 0.45;
+        hit.userData = { interact: 'sauce', sauceId: s.id, sauceName: s.name, sauceColor: s.color, parentGroup: g, home };
+        g.add(hit);
+        kitchenScene.add(g);
+        sauceMeshes.push(hit);
+      });
+
+      // Iced Milk Tea Cup Dispenser (大冰奶)
+      drinkDispenserMesh = new THREE.Group();
+      drinkDispenserMesh.position.set(2.92, 0.88, -1.0);
+      const cup = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.22, 0.16, 0.52, 18),
+        new THREE.MeshStandardMaterial({ map: TEX.milkTea, roughness: 0.3 })
+      );
+      cup.position.y = 0.26; cup.castShadow = true;
+      drinkDispenserMesh.add(cup);
+      const straw = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.02, 0.02, 0.28, 8),
+        new THREE.MeshStandardMaterial({ color: '#ef4444' })
+      );
+      straw.position.set(0.05, 0.56, 0); straw.rotation.z = -0.18;
+      drinkDispenserMesh.add(straw);
+      drinkDispenserMesh.userData = { interact: 'drink' };
+      kitchenScene.add(drinkDispenserMesh);
+
+      // Stainless Steel Ingredient Bins Row (8 bins)
+      binMeshes = [];
+      const startX = -2.8;
+      const stepX = 0.8;
+      INGREDIENTS.forEach((ing, idx) => {
+        const g = new THREE.Group();
+        const x = startX + idx * stepX;
+        const z = -0.05;
+        g.position.set(x, 0.92, z);
+
+        // Brushed stainless steel rim
+        const tray = new THREE.Mesh(
+          new THREE.BoxGeometry(0.74, 0.24, 0.66),
+          new THREE.MeshStandardMaterial({ color: '#aeb5bc', metalness: 0.72, roughness: 0.28 })
+        );
+        tray.castShadow = true; tray.receiveShadow = true;
+        g.add(tray);
+
+        // Dark interior depth
+        const inner = new THREE.Mesh(
+          new THREE.BoxGeometry(0.64, 0.18, 0.56),
+          new THREE.MeshStandardMaterial({ color: '#3b3d40', roughness: 0.7 })
+        );
+        inner.position.y = 0.05;
+        g.add(inner);
+
+        // Food preview inside bin
+        const sample = createIngredientVisual(ing.id, 0);
+        sample.scale.setScalar(0.75);
+        sample.position.y = 0.14;
+        g.add(sample);
+
+        // Generous invisible hitbox for easy touch drag
+        const hit = new THREE.Mesh(
+          new THREE.BoxGeometry(0.78, 0.42, 0.72),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hit.position.y = 0.12;
+        hit.userData = { interact: 'bin', ingId: ing.id, worldPos: new THREE.Vector3(x, 1.05, z) };
+        g.add(hit);
+
+        kitchenScene.add(g);
+        binMeshes.push(hit);
+      });
+
+      // Large Weathered 3D Cast-Iron Griddle
+      const griddleGroup = new THREE.Group();
+      griddleGroup.position.set(-0.55, 0.9, 1.45);
+      const plate = new THREE.Mesh(
+        new THREE.BoxGeometry(4.5, 0.1, 2.05),
+        new THREE.MeshStandardMaterial({ map: TEX.griddle, roughness: 0.34, metalness: 0.58 })
+      );
+      plate.receiveShadow = true;
+      griddleGroup.add(plate);
+
+      // Raised stainless side rails
+      const railMat = new THREE.MeshStandardMaterial({ color: '#cfd4d9', metalness: 0.8, roughness: 0.25 });
+      const leftRail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.34, 2.15), railMat);
+      leftRail.position.set(-2.28, 0.15, 0); leftRail.castShadow = true;
+      const rightRail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.34, 2.15), railMat);
+      rightRail.position.set(2.28, 0.15, 0); rightRail.castShadow = true;
+      const backRail = new THREE.Mesh(new THREE.BoxGeometry(4.65, 0.28, 0.1), railMat);
+      backRail.position.set(0, 0.12, -1.02);
+      griddleGroup.add(leftRail, rightRail, backRail);
+      kitchenScene.add(griddleGroup);
+
+      // 3D Wooden-Handled Metal Spatula (木柄鐵煎鏟)
+      spatulaMesh = new THREE.Group();
+      spatulaMesh.position.copy(spatulaHome);
+      const blade = new THREE.Mesh(
+        new THREE.BoxGeometry(0.46, 0.025, 0.52),
+        new THREE.MeshStandardMaterial({ color: '#d1d5db', metalness: 0.85, roughness: 0.22 })
+      );
+      blade.position.set(0, 0.02, -0.22); blade.castShadow = true;
+      const neck = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.03, 0.03, 0.3, 8),
+        new THREE.MeshStandardMaterial({ color: '#9ca3af', metalness: 0.8, roughness: 0.3 })
+      );
+      neck.rotation.x = Math.PI / 2; neck.position.set(0, 0.05, 0.16);
+      const handle = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.065, 0.075, 0.55, 12),
+        new THREE.MeshStandardMaterial({ color: '#9a5b2c', roughness: 0.65 })
+      );
+      handle.rotation.x = Math.PI / 2; handle.position.set(0, 0.08, 0.52); handle.castShadow = true;
+      const spHit = new THREE.Mesh(
+        new THREE.BoxGeometry(0.65, 0.35, 1.15),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      spHit.position.set(0, 0.1, 0.15);
+      spHit.userData = { interact: 'spatula', parentGroup: spatulaMesh };
+      spatulaMesh.add(blade, neck, handle, spHit);
+      kitchenScene.add(spatulaMesh);
+
+      // Bottom-Right: Green Round Trash Bin ("垃圾")
+      trashBinMesh = new THREE.Group();
+      trashBinMesh.position.set(2.65, 0.5, 1.75);
+      const binBody = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.62, 0.52, 1.0, 24),
+        new THREE.MeshStandardMaterial({ color: '#43a047', roughness: 0.45 })
+      );
+      binBody.castShadow = true;
+      trashBinMesh.add(binBody);
+      trashLidMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.66, 0.66, 0.08, 24),
+        new THREE.MeshStandardMaterial({ map: TEX.trashLid, roughness: 0.35 })
+      );
+      trashLidMesh.position.y = 0.52;
+      trashLidMesh.rotation.y = -Math.PI / 2;
+      trashBinMesh.add(trashLidMesh);
+      kitchenScene.add(trashBinMesh);
+
+      // Glowing Drop Target Ring
+      dropRingMesh = new THREE.Mesh(
+        new THREE.RingGeometry(0.32, 0.42, 28),
+        new THREE.MeshBasicMaterial({ color: '#fde047', side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+      );
+      dropRingMesh.rotation.x = -Math.PI / 2;
+      dropRingMesh.visible = false;
+      kitchenScene.add(dropRingMesh);
+    }
+
+    // =========================================================================
+    // 6. SEMI-REALISTIC 3D FOOD MESH BUILDER
+    // =========================================================================
+    function createIngredientVisual(type, cookRatio = 0) {
+      const g = new THREE.Group();
+      const ing = INGREDIENTS.find(i => i.id === type) || INGREDIENTS[0];
+      const baseCol = new THREE.Color(ing.color);
+      const cookedCol = new THREE.Color(ing.cooked);
+      const burntCol = new THREE.Color('#1c1410');
+
+      const col = cookRatio <= 1
+        ? baseCol.clone().lerp(cookedCol, Math.min(1, cookRatio))
+        : cookedCol.clone().lerp(burntCol, Math.min(1, (cookRatio - 1) * 1.6));
+
+      const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.52, metalness: 0.04 });
+
+      if (type === 'crepe') {
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.04, 20), mat);
+        m.castShadow = true; g.add(m);
+        // Green scallion flecks
+        const fMat = new THREE.MeshStandardMaterial({ color: '#4d7c0f', roughness: 0.6 });
+        for (let i = 0; i < 6; i++) {
+          const f = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.045, 0.03), fMat);
+          f.position.set((Math.random()-0.5)*0.45, 0.01, (Math.random()-0.5)*0.45);
+          g.add(f);
+        }
+      } else if (type === 'egg') {
+        const white = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.04, 18), mat);
+        white.castShadow = true; g.add(white);
+        const yolk = new THREE.Mesh(
+          new THREE.SphereGeometry(0.13, 14, 10),
+          new THREE.MeshStandardMaterial({ color: cookRatio > 1.1 ? '#3b2414' : '#f59e0b', roughness: 0.25 })
+        );
+        yolk.scale.set(1, 0.55, 1); yolk.position.y = 0.03;
+        g.add(yolk);
+      } else if (type === 'radish') {
+        for (let i = -1; i <= 1; i += 2) {
+          const slice = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.1, 0.44), mat);
+          slice.position.set(i * 0.18, 0.05, 0); slice.castShadow = true;
+          g.add(slice);
+        }
+      } else if (type === 'pork') {
+        const patty = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.09, 0.46), mat);
+        patty.position.y = 0.045; patty.castShadow = true;
+        g.add(patty);
+      } else if (type === 'bacon') {
+        for (let i = -1; i <= 1; i += 2) {
+          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.035, 0.16), mat);
+          strip.position.set(0, 0.02, i * 0.12); strip.castShadow = true;
+          g.add(strip);
+        }
+      } else if (type === 'cheese') {
+        const ch = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.03, 0.42), mat);
+        ch.position.y = 0.02; ch.rotation.y = 0.2;
+        g.add(ch);
+      } else if (type === 'noodle') {
+        const mound = new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 10), mat);
+        mound.scale.set(1.1, 0.45, 0.95); mound.position.y = 0.08; mound.castShadow = true;
+        g.add(mound);
+      } else if (type === 'toast') {
+        const t = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.09, 0.48), mat);
+        t.position.y = 0.045; t.castShadow = true;
+        g.add(t);
+      }
+      return g;
+    }
+
+    function updateFoodMeshAppearance(item) {
+      const ratio = item.cook / 80; // 80 = perfect golden, >105 = burnt
+      if (item.visualGroup) item.mesh.remove(item.visualGroup);
+      const vg = new THREE.Group();
+      const baseVis = createIngredientVisual(item.baseType, ratio);
+      vg.add(baseVis);
+      item.toppings.forEach((tp, idx) => {
+        const tv = createIngredientVisual(tp, Math.min(1.1, ratio));
+        tv.position.y = 0.06 + idx * 0.045;
+        vg.add(tv);
+      });
+      // Sauce drizzles
+      item.sauces.forEach((sc, idx) => {
+        const sCol = sc === 'soy' ? '#2b1810' : sc === 'chili' ? '#dc2626' : '#ea580c';
+        const drizzle = new THREE.Mesh(
+          new THREE.TorusGeometry(0.14 + idx * 0.03, 0.022, 6, 14),
+          new THREE.MeshStandardMaterial({ color: sCol, roughness: 0.18 })
+        );
+        drizzle.rotation.x = Math.PI / 2;
+        drizzle.position.y = 0.11 + item.toppings.length * 0.04;
+        vg.add(drizzle);
+      });
+      item.visualGroup = vg;
+      item.mesh.add(vg);
+    }
+
+    // =========================================================================
+    // 7. BUILD DINING ROOM 3D SCENE (3-WALL TAIWANESE EATERY)
+    // =========================================================================
+    function buildDiningScene() {
+      const hemi = new THREE.HemisphereLight(0xfff7ea, 0x4a423c, 0.85);
+      diningScene.add(hemi);
+
+      const dir = new THREE.DirectionalLight(0xfff2dc, 1.0);
+      dir.position.set(1.5, 9, 4.5);
+      dir.castShadow = true;
+      dir.shadow.mapSize.set(1024, 1024);
+      dir.shadow.camera.left = -6; dir.shadow.camera.right = 6;
+      dir.shadow.camera.top = 6; dir.shadow.camera.bottom = -6;
+      diningScene.add(dir);
+
+      // Beige tiled floor
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(9.2, 9.2),
+        new THREE.MeshStandardMaterial({ map: TEX.floorTile, roughness: 0.45 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      floor.name = 'dining_floor';
+      diningScene.add(floor);
+
+      // Three white tiled walls + red stripe
+      const wallMat = new THREE.MeshStandardMaterial({ map: TEX.wallTile, roughness: 0.28 });
+      const stripeMat = new THREE.MeshStandardMaterial({ color: '#991b1b', roughness: 0.4 });
+
+      const backW = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 4.8), wallMat);
+      backW.position.set(0, 2.4, -4.4); backW.receiveShadow = true;
+      const backStripe = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.12, 0.05), stripeMat);
+      backStripe.position.set(0, 1.65, -4.38);
+
+      const leftW = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 4.8), wallMat);
+      leftW.rotation.y = Math.PI / 2; leftW.position.set(-4.6, 2.4, 0);
+      const leftStripe = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 9.2), stripeMat);
+      leftStripe.position.set(-4.58, 1.65, 0);
+
+      const rightW = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 4.8), wallMat);
+      rightW.rotation.y = -Math.PI / 2; rightW.position.set(4.6, 2.4, 0);
+      const rightStripe = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 9.2), stripeMat);
+      rightStripe.position.set(4.58, 1.65, 0);
+
+      diningScene.add(backW, backStripe, leftW, leftStripe, rightW, rightStripe);
+
+      // Barred window on back-left wall
+      const winFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 1.25, 0.1),
+        new THREE.MeshStandardMaterial({ color: '#374151', roughness: 0.4 })
+      );
+      winFrame.position.set(-1.9, 2.8, -4.35);
+      diningScene.add(winFrame);
+      const winGlass = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.2, 1.05),
+        new THREE.MeshStandardMaterial({ color: '#64748b', roughness: 0.15, metalness: 0.3 })
+      );
+      winGlass.position.set(-1.9, 2.8, -4.29);
+      diningScene.add(winGlass);
+
+      // Analog Clock & Calendar "26"
+      const clockMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32, 0.32, 0.06, 20),
+        new THREE.MeshStandardMaterial({ map: TEX.clock, roughness: 0.3 })
+      );
+      clockMesh.rotation.x = Math.PI / 2;
+      clockMesh.position.set(0.35, 3.25, -4.34);
+      diningScene.add(clockMesh);
+
+      const calMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.45, 0.56, 0.04),
+        new THREE.MeshStandardMaterial({ map: TEX.calendar, roughness: 0.5 })
+      );
+      calMesh.position.set(0.35, 2.42, -4.35);
+      diningScene.add(calMesh);
+
+      // Green banner
+      const banner = new THREE.Mesh(
+        new THREE.BoxGeometry(0.85, 0.46, 0.04),
+        new THREE.MeshStandardMaterial({ color: '#166534', roughness: 0.6 })
+      );
+      banner.position.set(1.25, 3.25, -4.35);
+      diningScene.add(banner);
+
+      // Subtle edit grid helper
+      diningGridHelper = new THREE.GridHelper(8.4, 14, 0xf59e0b, 0x9ca3af);
+      diningGridHelper.position.y = 0.02;
+      diningGridHelper.visible = false;
+      diningScene.add(diningGridHelper);
+    }
+
+    function createFurniture3D(item) {
+      const g = new THREE.Group();
+      const t = item.type;
+
+      if (t === 'red_table') {
+        const top = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.72, 0.72, 0.07, 28),
+          new THREE.MeshStandardMaterial({ color: '#c62828', roughness: 0.22, metalness: 0.08 })
+        );
+        top.position.y = 0.78; top.castShadow = true; top.receiveShadow = true;
+        g.add(top);
+        const rim = new THREE.Mesh(
+          new THREE.TorusGeometry(0.72, 0.025, 8, 28),
+          new THREE.MeshStandardMaterial({ color: '#d1d5db', metalness: 0.85, roughness: 0.2 })
+        );
+        rim.rotation.x = Math.PI / 2; rim.position.y = 0.78;
+        g.add(rim);
+        const legMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.85, roughness: 0.2 });
+        [[-0.35,-0.35],[0.35,-0.35],[-0.35,0.35],[0.35,0.35]].forEach(([lx, lz]) => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.78, 8), legMat);
+          leg.position.set(lx, 0.39, lz); leg.castShadow = true;
+          g.add(leg);
+        });
+        // Mini chopstick cup & tissue pack
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.16, 10), new THREE.MeshStandardMaterial({ color: '#57534e' }));
+        cup.position.set(0.12, 0.89, -0.1);
+        const tissue = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.08, 0.14), new THREE.MeshStandardMaterial({ color: '#ffffff' }));
+        tissue.position.set(-0.14, 0.85, 0.05);
+        g.add(cup, tissue);
+      } else if (t === 'red_stool') {
+        const seat = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.25, 0.27, 0.07, 20),
+          new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.28 })
+        );
+        seat.position.y = 0.48; seat.castShadow = true;
+        g.add(seat);
+        const base = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.22, 0.3, 0.46, 16, 1, true),
+          new THREE.MeshStandardMaterial({ color: '#b91c1c', roughness: 0.35, side: THREE.DoubleSide })
+        );
+        base.position.y = 0.23; base.castShadow = true;
+        g.add(base);
+      } else if (t === 'fridge') {
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(1.05, 2.05, 0.9),
+          new THREE.MeshStandardMaterial({ map: TEX.fridgeSide, roughness: 0.28 })
+        );
+        body.position.y = 1.025; body.castShadow = true;
+        g.add(body);
+        const door = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.84, 1.65),
+          new THREE.MeshStandardMaterial({ color: '#e0f2fe', roughness: 0.1, metalness: 0.25 })
+        );
+        door.position.set(0, 1.05, 0.46);
+        g.add(door);
+      } else if (t === 'xmas_tree') {
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.26, 0.35, 14), new THREE.MeshStandardMaterial({ color: '#92400e' }));
+        pot.position.y = 0.18; g.add(pot);
+        const goldMat = new THREE.MeshStandardMaterial({ color: '#d97706', metalness: 0.65, roughness: 0.3 });
+        [0, 1, 2].forEach(i => {
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.72 - i*0.18, 0.85, 12), goldMat);
+          cone.position.y = 0.72 + i * 0.55; cone.castShadow = true;
+          g.add(cone);
+        });
+        const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.14), new THREE.MeshBasicMaterial({ color: '#fef08a' }));
+        star.position.y = 2.3; g.add(star);
+      } else if (t === 'duck') {
+        const yMat = new THREE.MeshStandardMaterial({ color: '#facc15', roughness: 0.25 });
+        const b = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 14), yMat);
+        b.scale.set(1.2, 0.9, 1); b.position.y = 0.24; b.castShadow = true;
+        const h = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 12), yMat);
+        h.position.set(0.18, 0.48, 0);
+        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.14, 8), new THREE.MeshStandardMaterial({ color: '#f97316' }));
+        beak.rotation.z = -Math.PI / 2; beak.position.set(0.36, 0.46, 0);
+        g.add(b, h, beak);
+      } else if (t === 'snowman') {
+        const wMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.5 });
+        const b1 = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), wMat); b1.position.y = 0.22; b1.castShadow = true;
+        const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), wMat); b2.position.y = 0.54;
+        const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.16, 12), new THREE.MeshStandardMaterial({ color: '#1e293b' }));
+        hat.position.y = 0.74;
+        g.add(b1, b2, hat);
+      } else if (t === 'lucky_cat') {
+        const c = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 12), new THREE.MeshStandardMaterial({ color: '#fbbf24', metalness: 0.5, roughness: 0.25 }));
+        c.scale.set(1, 1.25, 0.95); c.position.y = 0.32; c.castShadow = true;
+        g.add(c);
+      } else if (t === 'plant') {
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.2, 0.36, 12), new THREE.MeshStandardMaterial({ color: '#b45309' }));
+        pot.position.y = 0.18; pot.castShadow = true;
+        const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42), new THREE.MeshStandardMaterial({ color: '#15803d', roughness: 0.6 }));
+        bush.position.y = 0.68; bush.castShadow = true;
+        g.add(pot, bush);
+      } else if (t === 'fan') {
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.08, 16), new THREE.MeshStandardMaterial({ color: '#0284c7' }));
+        base.position.y = 0.04;
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.1, 8), new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.8 }));
+        pole.position.y = 0.58;
+        const head = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.1, 18), new THREE.MeshStandardMaterial({ color: '#e2e8f0', wireframe: true }));
+        head.rotation.x = Math.PI / 2; head.position.y = 1.15;
+        g.add(base, pole, head);
+      }
+
+      // Generous invisible hitbox for dragging
+      const hit = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 1.4, 1.1),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hit.position.y = 0.7;
+      hit.userData = { interact: 'furniture', uid: item.uid };
+      g.add(hit);
+
+      g.position.set(item.x, 0, item.z);
+      g.rotation.y = item.rot || 0;
+      return g;
+    }
+
+    function rebuildDiningFurniture() {
+      diningFurnitureMeshes.forEach(m => diningScene.remove(m.group));
+      diningFurnitureMeshes = [];
+      save.furniture.forEach(f => {
+        const group = createFurniture3D(f);
+        diningScene.add(group);
+        diningFurnitureMeshes.push({ uid: f.uid, data: f, group });
+      });
+      updateHUD();
+    }
+
+    function calcAtmosphere() {
+      let score = 1.0;
+      save.furniture.forEach(f => {
+        const cat = FURNITURE_CATALOG.find(c => c.id === f.type);
+        if (cat) score += cat.atmos;
+      });
+      return Math.min(5.0, +(score).toFixed(1));
+    }
+
+    // =========================================================================
+    // 8. CUSTOMERS, COOKING, PLATING & SERVING LOGIC
+    // =========================================================================
+    function createCustomer3D(slotIdx) {
+      const g = new THREE.Group();
+      const colors = ['#2563eb', '#db2777', '#059669', '#d97706', '#7c3aed'];
+      const shirt = colors[Math.floor(Math.random() * colors.length)];
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.34, 0.85, 14),
+        new THREE.MeshStandardMaterial({ color: shirt, roughness: 0.6 })
+      );
+      body.position.y = 0.42;
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 16, 14),
+        new THREE.MeshStandardMaterial({ color: '#f5d0b5', roughness: 0.45 })
+      );
+      head.position.y = 1.05;
+      const hair = new THREE.Mesh(
+        new THREE.SphereGeometry(0.25, 14, 10, 0, Math.PI*2, 0, Math.PI*0.58),
+        new THREE.MeshStandardMaterial({ color: '#1c1917', roughness: 0.7 })
+      );
+      hair.position.y = 1.08;
+      g.add(body, head, hair);
+
+      const xPos = [-1.75, 0.0, 1.75][slotIdx];
+      g.position.set(xPos, 1.55, -2.15);
+      kitchenScene.add(g);
+      return g;
+    }
+
+    function spawnCustomer() {
+      if (!shopOpen || customers.length >= 3) return;
+      const usedSlots = customers.map(c => c.slotIdx);
+      const freeSlot = [0, 1, 2].find(s => !usedSlots.includes(s));
+      if (freeSlot === undefined) return;
+
+      const recipe = RECIPES[Math.floor(Math.random() * RECIPES.length)];
+      const mode = Math.random() < 0.55 ? 'dinein' : 'takeout';
+      const wantSauce = Math.random() < 0.65 ? (Math.random() < 0.65 ? 'soy' : 'chili') : null;
+      const wantDrink = Math.random() < 0.45;
+      const maxPatience = 42 + calcAtmosphere() * 4;
+
+      const group = createCustomer3D(freeSlot);
+      customers.push({
+        id: 'c_' + Date.now() + Math.random(),
+        slotIdx: freeSlot,
+        group,
+        recipe,
+        mode,
+        wantSauce,
+        wantDrink,
+        patience: maxPatience,
+        maxPatience,
+      });
+      audio.bell();
+    }
+
+    function spawnActivePlate(mode) {
+      if (activePlate) {
+        kitchenScene.remove(activePlate.mesh);
+      }
+      const g = new THREE.Group();
+      g.position.copy(platingMatPos);
+      if (mode === 'dinein') {
+        const p = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.48, 0.38, 0.06, 24),
+          new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.18 })
+        );
+        p.castShadow = true; p.receiveShadow = true;
+        g.add(p);
+      } else {
+        const b = new THREE.Mesh(
+          new THREE.BoxGeometry(0.95, 0.16, 0.72),
+          new THREE.MeshStandardMaterial({ map: TEX.takeoutBox, roughness: 0.72 })
+        );
+        b.position.y = 0.05; b.castShadow = true;
+        g.add(b);
+      }
+      const hit = new THREE.Mesh(
+        new THREE.BoxGeometry(1.05, 0.45, 0.9),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hit.position.y = 0.18;
+      hit.userData = { interact: 'active_plate' };
+      g.add(hit);
+      kitchenScene.add(g);
+
+      activePlate = { mode, mesh: g, items: [], sauces: [], hasDrink: false, foodGroup: new THREE.Group() };
+      g.add(activePlate.foodGroup);
+      audio.plateClink();
+    }
+
+    function addGriddleItemToPlate(gItem) {
+      if (!activePlate) spawnActivePlate('dinein');
+      activePlate.items.push(gItem.baseType, ...gItem.toppings);
+      gItem.sauces.forEach(s => { if (!activePlate.sauces.includes(s)) activePlate.sauces.push(s); });
+      // Visual copy on plate
+      const vis = createIngredientVisual(gItem.baseType, gItem.cook / 80);
+      vis.position.set((Math.random()-0.5)*0.15, 0.08 + activePlate.foodGroup.children.length * 0.04, (Math.random()-0.5)*0.15);
+      activePlate.foodGroup.add(vis);
+      gItem.toppings.forEach(tp => {
+        const tv = createIngredientVisual(tp, 1);
+        tv.position.set(0, 0.12 + activePlate.foodGroup.children.length * 0.03, 0);
+        activePlate.foodGroup.add(tv);
+      });
+      // Remove from griddle
+      kitchenScene.remove(gItem.mesh);
+      griddleItems = griddleItems.filter(x => x !== gItem);
+      audio.plateClink();
+      showToast('已盛盤！拖到上方客人出餐', '#fef08a');
+    }
+
+    function addDrinkToActivePlate() {
+      if (!activePlate) spawnActivePlate('dinein');
+      if (activePlate.hasDrink) return;
+      activePlate.hasDrink = true;
+      const cup = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.14, 0.11, 0.36, 14),
+        new THREE.MeshStandardMaterial({ map: TEX.milkTea, roughness: 0.3 })
+      );
+      cup.position.set(0.42, 0.2, -0.15);
+      activePlate.foodGroup.add(cup);
+      audio.plateClink();
+      showToast('已附上一杯大冰奶！', '#bae6fd');
+    }
+
+    function tryServeActivePlate(worldX) {
+      if (!activePlate || customers.length === 0) return false;
+      // Find closest customer by X
+      let best = null, bestDist = 1.35;
+      customers.forEach(c => {
+        const d = Math.abs(c.group.position.x - worldX);
+        if (d < bestDist) { bestDist = d; best = c; }
+      });
+      if (!best) return false;
+
+      // Check recipe ingredients match
+      const hasAll = best.recipe.req.every(req => activePlate.items.includes(req));
+      if (!hasAll) {
+        audio.trashThud();
+        showToast(`這不是 ${best.recipe.name} 喔！`, '#fca5a5');
+        return false;
+      }
+
+      let bonus = 0;
+      const modeMatch = activePlate.mode === best.mode;
+      const sauceMatch = !best.wantSauce || activePlate.sauces.includes(best.wantSauce);
+      const drinkMatch = !best.wantDrink || activePlate.hasDrink;
+      const perfect = modeMatch && sauceMatch && drinkMatch;
+
+      if (perfect) {
+        combo++;
+        bonus = Math.round(8 + calcAtmosphere() * 3 + save.upgrades.tipBonus * 4 + Math.min(20, combo * 2));
+      } else {
+        combo = 0;
+      }
+      const totalEarn = best.recipe.price + (best.wantDrink && activePlate.hasDrink ? 25 : 0) + bonus;
+      save.cash += totalEarn;
+      save.served++;
+      persistSave();
+      audio.cashRegister();
+
+      showToast(perfect ? `完美出餐！+$${totalEarn} (含小費)` : `出餐 +$${totalEarn}`, perfect ? '#86efac' : '#fde047');
+
+      // If dine-in, spawn a live diner in Dining Room
+      if (best.mode === 'dinein') spawnDiningDiner();
+
+      // Remove customer & active plate
+      kitchenScene.remove(best.group);
+      customers = customers.filter(c => c !== best);
+      kitchenScene.remove(activePlate.mesh);
+      activePlate = null;
+      updateHUD();
+      return true;
+    }
+
+    function spawnDiningDiner() {
+      const tables = diningFurnitureMeshes.filter(f => f.data.type === 'red_table');
+      if (!tables.length || diningDiners.length >= tables.length) return;
+      const tbl = tables[diningDiners.length % tables.length];
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.24, 0.28, 0.72, 12),
+        new THREE.MeshStandardMaterial({ color: '#0284c7', roughness: 0.6 })
+      );
+      body.position.y = 0.65;
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.2, 14, 12),
+        new THREE.MeshStandardMaterial({ color: '#f5d0b5', roughness: 0.45 })
+      );
+      head.position.y = 1.18;
+      g.add(body, head);
+      g.position.set(tbl.data.x - 0.85, 0, tbl.data.z);
+      diningScene.add(g);
+      diningDiners.push({ group: g, timer: 28 });
+
+      // Spawn a tappable tip coin on the table
+      const coin = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.16, 0.16, 0.05, 16),
+        new THREE.MeshStandardMaterial({ color: '#fbbf24', metalness: 0.85, roughness: 0.2 })
+      );
+      coin.rotation.x = Math.PI / 2;
+      coin.position.set(tbl.data.x, 0.96, tbl.data.z);
+      coin.userData = { interact: 'dining_coin' };
+      diningScene.add(coin);
+      diningCoins.push(coin);
+    }
+
+    // =========================================================================
+    // 9. POINTER EVENTS (TOUCH & MOUSE DRAG-AND-DROP)
+    // =========================================================================
+    function setPointerFromEvent(e) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    function getPlaneHit(yHeight = 0.98) {
+      dragPlane.constant = -yHeight;
+      const out = new THREE.Vector3();
+      raycaster.ray.intersectPlane(dragPlane, out);
+      return out;
+    }
+
+    function onPointerDown(e) {
+      audio.unlock();
+      setPointerFromEvent(e);
+
+      if (currentView === 'dining') {
+        handleDiningPointerDown(e);
+        return;
+      }
+
+      raycaster.setFromCamera(pointer, kitchenCam);
+
+      // Collect interactive kitchen targets
+      const targets = [
+        signMesh, plateStackMesh, boxStackMesh, drinkDispenserMesh,
+        ...binMeshes, ...sauceMeshes, spatulaMesh,
+        ...griddleItems.map(i => i.mesh),
+      ];
+      if (activePlate) targets.push(activePlate.mesh);
+
+      const hits = raycaster.intersectObjects(targets, true);
+      if (!hits.length) return;
+
+      // Walk up to find userData.interact
+      let obj = hits[0].object;
+      while (obj && (!obj.userData || !obj.userData.interact)) obj = obj.parent;
+      if (!obj) return;
+
+      const kind = obj.userData.interact;
+
+      if (kind === 'sign') {
+        shopOpen = !shopOpen;
+        signMesh.material.map = shopOpen ? TEX.signOpen : TEX.signClosed;
+        signMesh.material.needsUpdate = true;
+        audio.bell();
+        showToast(shopOpen ? '營業中！準備迎接客人' : '休息中', shopOpen ? '#86efac' : '#e5e7eb');
+        if (shopOpen) spawnCustomer();
+        updateHUD();
+        return;
+      }
+
+      if (kind === 'plate_stack') {
+        spawnActivePlate('dinein');
+        showToast('已放上內用白盤', '#ffffff');
+        return;
+      }
+      if (kind === 'box_stack') {
+        spawnActivePlate('takeout');
+        showToast('已放上外帶紙盒', '#fde68a');
+        return;
+      }
+      if (kind === 'drink') {
+        addDrinkToActivePlate();
+        return;
+      }
+
+      if (kind === 'bin') {
+        const ingId = obj.userData.ingId;
+        if ((save.stock[ingId] || 0) <= 0) {
+          showToast('食材不足！請點右上角「進貨升級」', '#fca5a5');
+          return;
+        }
+        const ghost = createIngredientVisual(ingId, 0);
+        const pos = getPlaneHit(1.2);
+        ghost.position.copy(pos);
+        kitchenScene.add(ghost);
+        dragState = { type: 'ingredient', ingId, mesh: ghost };
+        dropRingMesh.visible = true;
+        return;
+      }
+
+      if (kind === 'spatula') {
+        dragState = { type: 'spatula', mesh: spatulaMesh };
+        return;
+      }
+
+      if (kind === 'sauce') {
+        dragState = {
+          type: 'sauce',
+          sauceId: obj.userData.sauceId,
+          mesh: obj.userData.parentGroup,
+          home: obj.userData.home,
+        };
+        dragState.mesh.rotation.z = 2.4; // tilt to squeeze
+        return;
+      }
+
+      if (kind === 'griddle_item') {
+        const gItem = griddleItems.find(x => x.id === obj.userData.itemId);
+        if (gItem) {
+          dragState = { type: 'griddle_item', gItem, mesh: gItem.mesh, origPos: gItem.mesh.position.clone() };
+          dropRingMesh.visible = true;
+        }
+        return;
+      }
+
+      if (kind === 'active_plate' && activePlate) {
+        dragState = { type: 'active_plate', mesh: activePlate.mesh };
+        dropRingMesh.visible = true;
+        return;
+      }
+    }
+
+    function onPointerMove(e) {
+      if (!dragState) return;
+      setPointerFromEvent(e);
+
+      if (currentView === 'dining' && dragState.type === 'furniture') {
+        raycaster.setFromCamera(pointer, diningCam);
+        const pos = getPlaneHit(0);
+        const clampedX = Math.max(-3.8, Math.min(3.8, pos.x));
+        const clampedZ = Math.max(-3.6, Math.min(3.5, pos.z));
+        dragState.item.data.x = clampedX;
+        dragState.item.data.z = clampedZ;
+        dragState.item.group.position.set(clampedX, 0, clampedZ);
+        return;
+      }
+
+      raycaster.setFromCamera(pointer, kitchenCam);
+      const pos = getPlaneHit(1.25);
+
+      if (dragState.type === 'ingredient' || dragState.type === 'griddle_item') {
+        dragState.mesh.position.set(pos.x, 1.25, pos.z);
+        dropRingMesh.position.set(pos.x, 0.97, pos.z);
+      } else if (dragState.type === 'active_plate') {
+        dragState.mesh.position.set(pos.x, 1.28, pos.z);
+        dropRingMesh.position.set(pos.x, 0.97, pos.z);
+      } else if (dragState.type === 'spatula') {
+        dragState.mesh.position.set(pos.x, 1.05, pos.z);
+        // Check flipping any griddle item it passes over
+        griddleItems.forEach(item => {
+          const dist = Math.hypot(item.mesh.position.x - pos.x, item.mesh.position.z - (pos.z - 0.25));
+          if (dist < 0.52 && !item.flipCooldown) {
+            item.flipped = true;
+            item.flipCooldown = 0.65;
+            item.flipAnim = 1.0;
+            item.cook = Math.min(82, item.cook + 12);
+            audio.spatulaScrape();
+            showToast('翻面！', '#fde047');
+          }
+        });
+      } else if (dragState.type === 'sauce') {
+        dragState.mesh.position.set(pos.x, 1.55, pos.z);
+      }
+    }
+
+    function onPointerUp(e) {
+      if (!dragState) return;
+      dropRingMesh.visible = false;
+
+      if (currentView === 'dining' && dragState.type === 'furniture') {
+        persistSave();
+        dragState = null;
+        return;
+      }
+
+      const p = dragState.mesh.position;
+
+      if (dragState.type === 'ingredient') {
+        const onGriddle = p.x > -2.75 && p.x < 1.65 && p.z > 0.45 && p.z < 2.45;
+        kitchenScene.remove(dragState.mesh);
+        if (onGriddle) {
+          save.stock[dragState.ingId] = Math.max(0, (save.stock[dragState.ingId] || 1) - 1);
+          persistSave();
+          // Check if dropped onto an existing griddle item to combine
+          const existing = griddleItems.find(it => Math.hypot(it.mesh.position.x - p.x, it.mesh.position.z - p.z) < 0.55);
+          if (existing && !existing.burnt) {
+            existing.toppings.push(dragState.ingId);
+            updateFoodMeshAppearance(existing);
+            audio.eggCrack();
+            showToast('食材組合成功！', '#fde047');
+          } else {
+            spawnOnGriddle(dragState.ingId, p.x, p.z);
+          }
+        }
+      } else if (dragState.type === 'spatula') {
+        spatulaMesh.position.copy(spatulaHome);
+      } else if (dragState.type === 'sauce') {
+        // Check if over griddle item or active plate
+        const targetItem = griddleItems.find(it => Math.hypot(it.mesh.position.x - p.x, it.mesh.position.z - p.z) < 0.65);
+        if (targetItem) {
+          if (!targetItem.sauces.includes(dragState.sauceId)) targetItem.sauces.push(dragState.sauceId);
+          updateFoodMeshAppearance(targetItem);
+          audio.sauceSquish();
+          showToast('擠上醬料！', '#fed7aa');
+        } else if (activePlate && Math.hypot(activePlate.mesh.position.x - p.x, activePlate.mesh.position.z - p.z) < 0.8) {
+          if (!activePlate.sauces.includes(dragState.sauceId)) activePlate.sauces.push(dragState.sauceId);
+          audio.sauceSquish();
+          showToast('擠上醬料！', '#fed7aa');
+        }
+        dragState.mesh.position.copy(dragState.home);
+        dragState.mesh.rotation.z = 0;
+      } else if (dragState.type === 'griddle_item') {
+        const overTrash = Math.hypot(p.x - trashBinMesh.position.x, p.z - trashBinMesh.position.z) < 0.95;
+        const overPlateArea = (activePlate && Math.hypot(p.x - activePlate.mesh.position.x, p.z - activePlate.mesh.position.z) < 0.85)
+          || Math.hypot(p.x - plateStackMesh.position.x, p.z - plateStackMesh.position.z) < 0.75
+          || Math.hypot(p.x - boxStackMesh.position.x, p.z - boxStackMesh.position.z) < 0.8;
+
+        if (overTrash) {
+          kitchenScene.remove(dragState.gItem.mesh);
+          griddleItems = griddleItems.filter(x => x !== dragState.gItem);
+          triggerTrashLid();
+          showToast('已丟進垃圾桶', '#cbd5e1');
+        } else if (overPlateArea) {
+          if (Math.hypot(p.x - boxStackMesh.position.x, p.z - boxStackMesh.position.z) < 0.8 && !activePlate) {
+            spawnActivePlate('takeout');
+          }
+          addGriddleItemToPlate(dragState.gItem);
+        } else {
+          dragState.gItem.mesh.position.copy(dragState.origPos);
+        }
+      } else if (dragState.type === 'active_plate' && activePlate) {
+        const overTrash = Math.hypot(p.x - trashBinMesh.position.x, p.z - trashBinMesh.position.z) < 0.95;
+        if (overTrash) {
+          kitchenScene.remove(activePlate.mesh);
+          activePlate = null;
+          triggerTrashLid();
+          showToast('已清空餐盤', '#cbd5e1');
+        } else if (p.z < -1.15) {
+          if (!tryServeActivePlate(p.x)) {
+            activePlate.mesh.position.copy(platingMatPos);
+          }
+        } else {
+          activePlate.mesh.position.copy(platingMatPos);
+        }
+      }
+
+      dragState = null;
+    }
+
+    function spawnOnGriddle(ingId, x, z) {
+      const id = 'g_' + Date.now() + Math.random();
+      const g = new THREE.Group();
+      g.position.set(x, 0.96, z);
+      const hit = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.42, 0.42, 0.3, 12),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hit.position.y = 0.1;
+      hit.userData = { interact: 'griddle_item', itemId: id };
+      g.add(hit);
+      kitchenScene.add(g);
+
+      const item = { id, mesh: g, baseType: ingId, toppings: [], sauces: [], cook: 0, flipped: false, burnt: false, flipCooldown: 0, flipAnim: 0 };
+      updateFoodMeshAppearance(item);
+      griddleItems.push(item);
+      if (ingId === 'egg') audio.eggCrack(); else audio.spatulaScrape();
+    }
+
+    function triggerTrashLid() {
+      audio.trashThud();
+      trashLidMesh.rotation.z = -0.55;
+      trashLidMesh.position.y = 0.72;
+      setTimeout(() => {
+        trashLidMesh.rotation.z = 0;
+        trashLidMesh.position.y = 0.52;
+      }, 320);
+    }
+
+    function handleDiningPointerDown(e) {
+      raycaster.setFromCamera(pointer, diningCam);
+
+      // Check tappable tip coins first
+      const coinHits = raycaster.intersectObjects(diningCoins, false);
+      if (coinHits.length) {
+        const c = coinHits[0].object;
+        diningScene.remove(c);
+        diningCoins = diningCoins.filter(x => x !== c);
+        save.cash += 15;
+        persistSave();
+        audio.cashRegister();
+        showToast('拾取桌上小費 +$15！', '#fde047');
+        updateHUD();
+        return;
+      }
+
+      if (!diningEditMode) return;
+      const furnHits = raycaster.intersectObjects(diningFurnitureMeshes.map(f => f.group), true);
+      if (furnHits.length) {
+        let obj = furnHits[0].object;
+        while (obj && (!obj.userData || obj.userData.interact !== 'furniture')) obj = obj.parent;
+        if (obj) {
+          const item = diningFurnitureMeshes.find(f => f.uid === obj.userData.uid);
+          if (item) {
+            selectFurniture(item);
+            dragState = { type: 'furniture', item };
+            return;
+          }
+        }
+      }
+      selectFurniture(null);
+    }
+
+    function selectFurniture(item) {
+      selectedFurniture = item;
+      const bar = document.getElementById('furniture-action-bar');
+      if (!item) {
+        bar.classList.add('hidden');
+      } else {
+        const cat = FURNITURE_CATALOG.find(c => c.id === item.data.type);
+        document.getElementById('sel-furn-name').textContent = cat ? cat.name : '家具';
+        bar.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 10. 3D PROJECTED OVERLAY UI (STOCK BADGES, COOK BARS, ORDER CARDS)
+    // =========================================================================
+    const overlayEl = document.getElementById('overlay-layer');
+    function projectToScreen(vec3, cam) {
+      const v = vec3.clone().project(cam);
+      return {
+        x: (v.x * 0.5 + 0.5) * window.innerWidth,
+        y: (-v.y * 0.5 + 0.5) * window.innerHeight,
+        visible: v.z < 1,
+      };
+    }
+
+    function renderProjectedOverlay() {
+      if (currentView !== 'kitchen') {
+        overlayEl.innerHTML = '';
+        return;
+      }
+      let html = '';
+
+      // 1. Bin Labels & Stock Badges
+      binMeshes.forEach(hit => {
+        const ing = INGREDIENTS.find(i => i.id === hit.userData.ingId);
+        const p = projectToScreen(hit.userData.worldPos, kitchenCam);
+        if (!p.visible) return;
+        const cnt = save.stock[ing.id] || 0;
+        html += `<div class="bin-label" style="left:${p.x}px;top:${p.y + 18}px">${ing.name}</div>`;
+        html += `<div class="stock-badge ${cnt <= 8 ? 'low' : ''}" style="left:${p.x + 20}px;top:${p.y - 6}px">${cnt}</div>`;
+      });
+
+      // 2. Griddle Cook Progress Bars
+      griddleItems.forEach(item => {
+        const p = projectToScreen(new THREE.Vector3(item.mesh.position.x, 1.32, item.mesh.position.z), kitchenCam);
+        if (!p.visible) return;
+        const pct = Math.min(100, item.cook);
+        let col = '#60a5fa', label = '加熱中';
+        if (item.cook >= 105) { col = '#ef4444'; label = '焦掉了!'; }
+        else if (item.cook >= 68) { col = '#4ade80'; label = '完美!盛盤'; }
+        else if (item.cook >= 35 && !item.flipped) { col = '#facc15'; label = '用鏟翻面'; }
+
+        html += `
+          <div class="cook-bar-wrap ${item.cook >= 95 ? 'burning-pulse' : ''}" style="left:${p.x}px;top:${p.y}px">
+            <div class="text-[10px] font-black text-center text-white drop-shadow mb-0.5">${label}</div>
+            <div class="w-full h-2 bg-black/70 rounded-full overflow-hidden border border-white/30">
+              <div style="width:${pct}%;background:${col}" class="h-full transition-all duration-75"></div>
+            </div>
+          </div>`;
+      });
+
+      // 3. Customer Order Cards
+      customers.forEach(c => {
+        const p = projectToScreen(new THREE.Vector3(c.group.position.x, 2.95, c.group.position.z), kitchenCam);
+        if (!p.visible) return;
+        const pct = Math.max(0, (c.patience / c.maxPatience) * 100);
+        const barCol = pct > 50 ? '#4ade80' : pct > 25 ? '#facc15' : '#ef4444';
+        const sauceText = c.wantSauce === 'soy' ? '加醬油膏' : c.wantSauce === 'chili' ? '要辣' : '';
+        html += `
+          <div class="order-card glass-light rounded-xl p-2 shadow-xl text-stone-800" style="left:${p.x}px;top:${p.y}px">
+            <div class="flex items-center justify-between gap-1 mb-0.5">
+              <span class="text-xs font-black truncate">${c.recipe.name}</span>
+              <span class="text-[9px] font-black px-1.5 py-0.5 rounded ${c.mode==='dinein'?'bg-sky-100 text-sky-800':'bg-amber-100 text-amber-800'}">${c.mode==='dinein'?'內用':'外帶'}</span>
+            </div>
+            <div class="flex flex-wrap gap-1 text-[9px] font-bold mb-1">
+              ${sauceText ? `<span class="bg-rose-100 text-rose-700 px-1 rounded">${sauceText}</span>` : ''}
+              ${c.wantDrink ? `<span class="bg-amber-100 text-amber-800 px-1 rounded">+大冰奶</span>` : ''}
+            </div>
+            <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
+              <div style="width:${pct}%;background:${barCol}" class="h-full"></div>
+            </div>
+          </div>`;
+      });
+
+      overlayEl.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 11. ANIMATION LOOP
+    // =========================================================================
+    let lastTime = performance.now();
+    let spawnTimer = 2.0;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.08, (now - lastTime) / 1000);
+      lastTime = now;
+
+      // Animate Lucky Cat waving paw
+      if (luckyCatArm) {
+        luckyCatArm.rotation.x = Math.sin(now * 0.005) * 0.45;
+      }
+
+      // Continuous sizzle audio based on items on griddle
+      audio.setSizzleLevel(currentView === 'kitchen' ? griddleItems.length : 0);
+
+      // Update cooking items & steam particles
+      const burnResist = 1 - (save.upgrades.heatStability - 1) * 0.18;
+      griddleItems.forEach(item => {
+        if (item.flipCooldown > 0) item.flipCooldown -= dt;
+        if (item.flipAnim > 0) {
+          item.flipAnim = Math.max(0, item.flipAnim - dt * 3.5);
+          item.mesh.position.y = 0.96 + Math.sin(item.flipAnim * Math.PI) * 0.38;
+          item.mesh.rotation.x = item.flipAnim * Math.PI * 2;
+        }
+        const prevStage = Math.floor(item.cook / 25);
+        const speed = item.cook > 85 ? 7.5 * burnResist : (item.flipped ? 13.5 : 9.5);
+        item.cook += speed * dt;
+        if (item.cook >= 105) item.burnt = true;
+        if (Math.floor(item.cook / 25) !== prevStage) {
+          updateFoodMeshAppearance(item);
+        }
+        // Spawn subtle 3D steam puff
+        if (Math.random() < dt * 3.2) {
+          const puff = new THREE.Mesh(
+            new THREE.SphereGeometry(0.06 + Math.random()*0.04, 6, 6),
+            new THREE.MeshBasicMaterial({ color: item.burnt ? '#333333' : '#ffffff', transparent: true, opacity: 0.35 })
+          );
+          puff.position.set(
+            item.mesh.position.x + (Math.random()-0.5)*0.28,
+            1.08,
+            item.mesh.position.z + (Math.random()-0.5)*0.28
+          );
+          kitchenScene.add(puff);
+          steamParticles.push({ mesh: puff, life: 1.0 });
+        }
+      });
+
+      for (let i = steamParticles.length - 1; i >= 0; i--) {
+        const p = steamParticles[i];
+        p.life -= dt * 0.9;
+        p.mesh.position.y += dt * 0.65;
+        p.mesh.scale.addScalar(dt * 0.9);
+        p.mesh.material.opacity = Math.max(0, p.life * 0.35);
+        if (p.life <= 0) {
+          kitchenScene.remove(p.mesh);
+          steamParticles.splice(i, 1);
+        }
+      }
+
+      // Spawn & update customers when shop is open
+      if (shopOpen) {
+        spawnTimer -= dt;
+        if (spawnTimer <= 0 && customers.length < 3) {
+          spawnCustomer();
+          spawnTimer = 6.5 + Math.random() * 3.5;
+        }
+        for (let i = customers.length - 1; i >= 0; i--) {
+          const c = customers[i];
+          c.patience -= dt;
+          c.group.position.y = 1.55 + Math.sin(now * 0.004 + c.slotIdx) * 0.03;
+          if (c.patience <= 0) {
+            kitchenScene.remove(c.group);
+            customers.splice(i, 1);
+            combo = 0;
+            audio.trashThud();
+            showToast('客人等太久離開了...', '#fca5a5');
+            updateHUD();
+          }
+        }
+      }
+
+      // Spin dining room coins
+      diningCoins.forEach(c => { c.rotation.z += dt * 2.5; });
+
+      // Render active scene
+      if (currentView === 'kitchen') {
+        renderer.render(kitchenScene, kitchenCam);
+      } else {
+        renderer.render(diningScene, diningCam);
+      }
+      renderProjectedOverlay();
+    }
+
+    // =========================================================================
+    // 12. HUD, MODALS, TOASTS & UI EVENTS
+    // =========================================================================
+    function showToast(text, color = '#fde047') {
+      const el = document.createElement('div');
+      el.className = 'float-toast text-sm sm:text-base';
+      el.style.left = '50%';
+      el.style.top = '26%';
+      el.style.color = color;
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1250);
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-cash').textContent = `$${save.cash}`;
+      document.getElementById('hud-day').textContent = `第 ${save.day} 天`;
+      const sh = document.getElementById('hud-shift');
+      sh.textContent = shopOpen ? '營業中' : '休息中';
+      sh.className = shopOpen
+        ? 'px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px]'
+        : 'px-1.5 py-0.5 rounded bg-stone-700 text-stone-200 text-[10px]';
+      document.getElementById('hud-atmos').textContent = calcAtmosphere().toFixed(1);
+      const cb = document.getElementById('hud-combo');
+      if (combo > 1) { cb.classList.remove('hidden'); cb.textContent = `🔥x${combo}`; }
+      else { cb.classList.add('hidden'); }
+    }
+
+    function switchView(view) {
+      currentView = view;
+      audio.plateClink();
+      document.getElementById('nav-to-dining').classList.toggle('hidden', view === 'dining');
+      document.getElementById('nav-to-kitchen').classList.toggle('hidden', view === 'kitchen');
+      document.getElementById('dining-controls').classList.toggle('hidden', view !== 'dining');
+      if (view === 'kitchen') {
+        selectFurniture(null);
+      }
+    }
+
+    function openRestockShop() {
+      const rGrid = document.getElementById('restock-grid');
+      rGrid.innerHTML = INGREDIENTS.map(ing => {
+        const cnt = save.stock[ing.id] || 0;
+        const can = save.cash >= ing.cost;
+        return `
+          <button onclick="buyStock('${ing.id}')" ${!can ? 'disabled' : ''}
+            class="btn-press rounded-2xl p-2 border text-center ${can ? 'bg-white border-amber-300' : 'bg-stone-100 border-stone-200 opacity-60'}">
+            <div class="text-xs font-black text-stone-800">${ing.name}</div>
+            <div class="text-[10px] text-stone-500 my-0.5">庫存 ${cnt}</div>
+            <div class="text-xs font-black text-emerald-700">+$20 / $${ing.cost}</div>
+          </button>`;
+      }).join('');
+
+      const uList = document.getElementById('upgrade-list');
+      const ups = [
+        { key: 'heatStability', name: '恆溫鐵板控制', desc: '減緩料理烤焦速度', max: 4, base: 180 },
+        { key: 'tipBonus',      name: '親切服務培訓', desc: '每次完美出餐獲得更高小費', max: 4, base: 200 },
+      ];
+      uList.innerHTML = ups.map(u => {
+        const lv = save.upgrades[u.key];
+        const cost = u.base * lv;
+        const isMax = lv >= u.max;
+        const can = !isMax && save.cash >= cost;
+        return `
+          <div class="flex items-center justify-between bg-white border border-stone-200 rounded-2xl p-3">
+            <div>
+              <div class="text-sm font-black">${u.name} <span class="text-amber-700">Lv.${lv}/${u.max}</span></div>
+              <div class="text-[11px] text-stone-500">${u.desc}</div>
+            </div>
+            <button onclick="buyUpgrade('${u.key}', ${cost})" ${!can ? 'disabled' : ''}
+              class="btn-press px-3 py-1.5 rounded-xl text-xs font-black ${isMax ? 'bg-stone-200 text-stone-500' : can ? 'bg-emerald-600 text-white' : 'bg-stone-200 text-stone-400'}">
+              ${isMax ? '已滿級' : `$${cost}`}
+            </button>
+          </div>`;
+      }).join('');
+
+      document.getElementById('modal-shop').classList.remove('hidden');
+    }
+
+    window.buyStock = function(ingId) {
+      const ing = INGREDIENTS.find(i => i.id === ingId);
+      if (!ing || save.cash < ing.cost) return;
+      save.cash -= ing.cost;
+      save.stock[ingId] = (save.stock[ingId] || 0) + 20;
+      persistSave();
+      audio.cashRegister();
+      updateHUD();
+      openRestockShop();
+    };
+
+    window.buyUpgrade = function(key, cost) {
+      if (save.cash < cost) return;
+      save.cash -= cost;
+      save.upgrades[key]++;
+      persistSave();
+      audio.cashRegister();
+      updateHUD();
+      openRestockShop();
+    };
+
+    function openFurnitureShop() {
+      const grid = document.getElementById('furniture-shop-grid');
+      grid.innerHTML = FURNITURE_CATALOG.map(f => {
+        const can = save.cash >= f.price;
+        return `
+          <div class="bg-white border border-stone-200 rounded-2xl p-3 flex flex-col items-center text-center gap-1.5">
+            <div class="text-2xl">${f.icon}</div>
+            <div class="text-xs font-black">${f.name}</div>
+            <div class="text-[10px] text-amber-600 font-bold">氣氛 +${f.atmos} ★</div>
+            <button onclick="buyFurnitureItem('${f.id}')" ${!can ? 'disabled' : ''}
+              class="btn-press w-full py-1.5 rounded-xl text-xs font-black ${can ? 'bg-emerald-600 text-white' : 'bg-stone-200 text-stone-400'}">
+              $${f.price}
+            </button>
+          </div>`;
+      }).join('');
+      document.getElementById('modal-furniture').classList.remove('hidden');
+    }
+
+    window.buyFurnitureItem = function(typeId) {
+      const cat = FURNITURE_CATALOG.find(c => c.id === typeId);
+      if (!cat || save.cash < cat.price) return;
+      save.cash -= cat.price;
+      const newItem = { uid: 'f_' + Date.now(), type: typeId, x: (Math.random()-0.5)*2, z: (Math.random()-0.5)*2, rot: 0 };
+      save.furniture.push(newItem);
+      persistSave();
+      audio.cashRegister();
+      rebuildDiningFurniture();
+      document.getElementById('modal-furniture').classList.add('hidden');
+      diningEditMode = true;
+      diningGridHelper.visible = true;
+      document.getElementById('btn-toggle-edit').textContent = '✅ 佈置模式：開';
+      showToast(`已購買「${cat.name}」，可拖曳擺放！`, '#86efac');
+    };
+
+    function bindUIEvents() {
+      const canvas = renderer.domElement;
+      canvas.addEventListener('pointerdown', onPointerDown);
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', onPointerUp);
+
+      window.addEventListener('resize', () => {
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        updateCameraForAspect();
+      });
+
+      document.getElementById('nav-to-dining').addEventListener('click', () => switchView('dining'));
+      document.getElementById('nav-to-kitchen').addEventListener('click', () => switchView('kitchen'));
+
+      document.getElementById('btn-shop').addEventListener('click', openRestockShop);
+      document.getElementById('close-shop').addEventListener('click', () => document.getElementById('modal-shop').classList.add('hidden'));
+
+      document.getElementById('btn-furniture-shop').addEventListener('click', openFurnitureShop);
+      document.getElementById('close-furniture').addEventListener('click', () => document.getElementById('modal-furniture').classList.add('hidden'));
+
+      document.getElementById('btn-toggle-edit').addEventListener('click', () => {
+        diningEditMode = !diningEditMode;
+        diningGridHelper.visible = diningEditMode;
+        document.getElementById('btn-toggle-edit').textContent = diningEditMode ? '✅ 佈置模式：開' : '✏️ 佈置模式：關';
+        if (!diningEditMode) selectFurniture(null);
+      });
+
+      document.getElementById('btn-furn-rotate').addEventListener('click', () => {
+        if (!selectedFurniture) return;
+        selectedFurniture.data.rot = (selectedFurniture.data.rot || 0) + Math.PI / 2;
+        selectedFurniture.group.rotation.y = selectedFurniture.data.rot;
+        persistSave();
+        audio.plateClink();
+      });
+
+      document.getElementById('btn-furn-store').addEventListener('click', () => {
+        if (!selectedFurniture) return;
+        const cat = FURNITURE_CATALOG.find(c => c.id === selectedFurniture.data.type);
+        const refund = cat ? Math.round(cat.price * 0.7) : 20;
+        save.cash += refund;
+        save.furniture = save.furniture.filter(f => f.uid !== selectedFurniture.uid);
+        persistSave();
+        selectFurniture(null);
+        rebuildDiningFurniture();
+        audio.cashRegister();
+        showToast(`已收回家具，退回 $${refund}`, '#fde047');
+      });
+
+      document.getElementById('btn-furn-done').addEventListener('click', () => selectFurniture(null));
+
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        audio.muted = !audio.muted;
+        document.getElementById('btn-sound').textContent = audio.muted ? '🔇' : '🔊';
+      });
+
+      document.getElementById('btn-fullscreen').addEventListener('click', () => {
+        const el = document.documentElement;
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch(() => {});
+        } else {
+          (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch(() => {});
+        }
+      });
+
+      document.getElementById('btn-settings').addEventListener('click', () => document.getElementById('modal-settings').classList.remove('hidden'));
+      document.getElementById('close-settings').addEventListener('click', () => document.getElementById('modal-settings').classList.add('hidden'));
+      document.getElementById('btn-close-settings-ok').addEventListener('click', () => document.getElementById('modal-settings').classList.add('hidden'));
+      document.getElementById('btn-dismiss-hint').addEventListener('click', () => document.getElementById('hint-banner').classList.add('hidden'));
+
+      document.getElementById('btn-reset-save').addEventListener('click', () => {
+        localStorage.removeItem(SAVE_KEY);
+        save = getDefaultSave();
+        rebuildDiningFurniture();
+        updateHUD();
+        document.getElementById('modal-settings').classList.add('hidden');
+        showToast('存檔已重置！', '#fca5a5');
+      });
+    }
+
+    // Start on window load
+    window.onload = function() {
+      initThree();
+      bindUIEvents();
+      updateHUD();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
