@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>早安！巷口早餐店 3D (iPad 直立專版)</title>
+  <title>早安！巷口早餐店 3D (iPad 直立擬真升級版)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * {
@@ -47,7 +47,7 @@
       padding-right: calc(env(safe-area-inset-right, 0px) + 8px);
     }
     .glass-dark {
-      background: rgba(24, 20, 18, 0.84);
+      background: rgba(24, 20, 18, 0.86);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.16);
@@ -96,7 +96,7 @@
     .bin-label {
       position: absolute;
       transform: translate(-50%, -50%);
-      background: rgba(255, 255, 255, 0.93);
+      background: rgba(255, 255, 255, 0.94);
       color: #1c1917;
       border-radius: 5px;
       padding: 1px 5px;
@@ -122,7 +122,7 @@
       color: #1c1917;
       font-size: 10px;
       font-weight: 900;
-      padding: 3px 7px;
+      padding: 3px 8px;
       border-radius: 999px;
       border: 1.5px solid #fef3c7;
       box-shadow: 0 3px 8px rgba(0,0,0,0.45);
@@ -136,9 +136,9 @@
       position: absolute;
       transform: translate(-50%, -100%);
       pointer-events: none;
-      background: rgba(24, 20, 18, 0.88);
+      background: rgba(24, 20, 18, 0.9);
       color: #fef3c7;
-      border: 1.5px solid rgba(251, 191, 36, 0.7);
+      border: 1.5px solid rgba(251, 191, 36, 0.75);
       border-radius: 10px;
       padding: 2px 7px;
       font-size: 11px;
@@ -146,20 +146,31 @@
       white-space: nowrap;
       box-shadow: 0 3px 10px rgba(0,0,0,0.45);
     }
+    .cust-badge.match-glow {
+      background: #15803d;
+      border-color: #86efac;
+      color: #ffffff;
+      animation: pulseGlow 0.65s infinite;
+    }
+    .order-card-match {
+      box-shadow: 0 0 0 3px #4ade80, 0 6px 16px rgba(74, 222, 128, 0.55) !important;
+      border-color: #22c55e !important;
+      transform: translateY(-2px);
+    }
     .float-toast {
       position: fixed;
       left: 50%;
-      top: 16%;
+      top: 15%;
       pointer-events: none;
       z-index: 95;
       font-weight: 900;
       text-shadow: 0 2px 8px rgba(0,0,0,0.9);
       animation: floatUp 1.35s ease-out forwards;
       white-space: nowrap;
-      background: rgba(20, 16, 14, 0.82);
+      background: rgba(20, 16, 14, 0.86);
       padding: 6px 14px;
       border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.2);
     }
     @keyframes floatUp {
       0% { opacity: 0; transform: translate(-50%, 10px) scale(0.92); }
@@ -167,10 +178,9 @@
       100% { opacity: 0; transform: translate(-50%, -42px) scale(0.96); }
     }
     @keyframes pulseGlow {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.08); opacity: 0.75; }
+      0%, 100% { transform: translate(-50%, -100%) scale(1); }
+      50% { transform: translate(-50%, -100%) scale(1.09); }
     }
-    .scoop-pulse { animation: pulseGlow 0.7s infinite; }
     .spinner {
       width: 38px;
       height: 38px;
@@ -199,24 +209,26 @@
   <!-- 3D Projected Dynamic UI Layer -->
   <div id="overlay-layer"></div>
 
-  <!-- Floating Drag Ghost when dragging from Serving Tray -->
-  <div id="tray-drag-ghost" class="hidden glass-light rounded-2xl px-3 py-2 shadow-2xl border-2 border-amber-400 flex items-center gap-1.5 text-stone-900">
+  <!-- Floating Drag Ghost when dragging from Serving Tray or Assembly Dish -->
+  <div id="tray-drag-ghost" class="hidden glass-light rounded-2xl px-3 py-2 shadow-2xl border-2 border-emerald-400 flex items-center gap-1.5 text-stone-900">
     <span id="ghost-icon" class="text-xl">🍽️</span>
-    <span id="ghost-label" class="text-xs font-black whitespace-nowrap">原味蛋餅</span>
+    <div class="flex flex-col">
+      <span id="ghost-label" class="text-xs font-black whitespace-nowrap leading-tight">起司蛋餅</span>
+      <span id="ghost-sub" class="text-[9px] font-bold text-emerald-700 leading-tight">拖給客人或底部訂單卡</span>
+    </div>
   </div>
 
   <!-- Loading / Error Diagnostic Overlay -->
   <div id="loading-overlay" class="fixed inset-0 z-50 bg-[#1a1614] flex flex-col items-center justify-center p-6 text-center text-stone-100">
     <div id="loading-spinner" class="spinner mb-4"></div>
     <div id="loading-title" class="text-lg font-black text-amber-300 mb-1">早安！巷口早餐店 3D</div>
-    <div id="loading-msg" class="text-xs text-stone-300 max-w-xs leading-relaxed">正在載入三區 3D 早餐店場景，請稍候...</div>
+    <div id="loading-msg" class="text-xs text-stone-300 max-w-xs leading-relaxed">正在載入擬真立體食物與三區 3D 場景...</div>
     <button id="btn-retry-load" class="hidden mt-4 btn-press bg-amber-500 text-stone-950 font-black text-xs px-4 py-2 rounded-xl">重新載入頁面</button>
   </div>
 
-  <!-- Top HUD (Compact Portrait-Optimized) -->
+  <!-- Top HUD -->
   <header class="hud-top fixed top-0 left-0 right-0 z-30 flex flex-col gap-1.5 pointer-events-none">
     <div class="flex items-center justify-between gap-1.5">
-      <!-- Status Pill -->
       <div class="glass-dark rounded-2xl px-2.5 py-1 flex items-center gap-2 text-white pointer-events-auto shadow-lg">
         <div class="flex items-center gap-1">
           <span class="text-xs">💰</span>
@@ -230,7 +242,6 @@
         <span id="hud-combo" class="hidden px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black">🔥x0</span>
       </div>
 
-      <!-- Action Buttons -->
       <div class="flex items-center gap-1 pointer-events-auto">
         <button id="btn-dining-edit" class="hidden btn-press bg-amber-500 text-stone-950 rounded-xl px-2.5 py-1 text-[11px] font-black shadow-lg">
           🪑 佈置
@@ -243,8 +254,8 @@
       </div>
     </div>
 
-    <!-- 3-Zone Segmented Navigation Bar (No floating side buttons!) -->
-    <div class="flex justify-center pointer-events-none">
+    <!-- 3-Zone Segmented Navigation Bar -->
+    <div class="flex items-center justify-center gap-2 pointer-events-none">
       <div class="glass-dark rounded-full p-0.5 flex items-center gap-0.5 pointer-events-auto shadow-lg">
         <button id="seg-zone-0" class="btn-press rounded-full px-3 py-1 text-[11px] font-black flex items-center gap-1 text-stone-300">
           <span>🪑 內用區</span>
@@ -261,41 +272,38 @@
     </div>
   </header>
 
-  <!-- Selected Furniture Action Bar (Visible only in Dining Edit Mode) -->
-  <div id="furniture-action-bar" class="hidden fixed bottom-[215px] left-1/2 -translate-x-1/2 z-30 glass-dark rounded-2xl px-3 py-2 flex items-center gap-2 text-white shadow-2xl">
+  <!-- Minimal Spatula Gesture Hint (Kitchen Zone Only) -->
+  <div id="spatula-hint-pill" class="fixed right-2 bottom-[168px] z-20 glass-dark rounded-full px-2.5 py-1 text-[10px] font-bold text-amber-200 pointer-events-none shadow">
+    ⛏ 停住 0.35s 鏟起 ｜ ↕ 上下揮動 翻面
+  </div>
+
+  <!-- Selected Furniture Action Bar (Dining Edit Mode) -->
+  <div id="furniture-action-bar" class="hidden fixed bottom-[180px] left-1/2 -translate-x-1/2 z-30 glass-dark rounded-2xl px-3 py-2 flex items-center gap-2 text-white shadow-2xl">
     <span id="sel-furn-name" class="text-xs font-black text-amber-200 px-1">紅圓桌雙人組</span>
     <button id="btn-furn-rotate" class="btn-press bg-sky-600 rounded-xl px-2.5 py-1 text-xs font-black">↻ 旋轉90°</button>
     <button id="btn-furn-store" class="btn-press bg-rose-600 rounded-xl px-2.5 py-1 text-xs font-black">📦 收回</button>
     <button id="btn-furn-done" class="btn-press bg-stone-600 rounded-xl px-2.5 py-1 text-xs font-black">✓</button>
   </div>
 
-  <!-- Bottom Persistent Serving Tray + Chronological Order Bar -->
+  <!-- Bottom Persistent Serving Tray + Chronological Order Queue -->
   <footer class="hud-bottom fixed bottom-0 left-0 right-0 z-30 flex flex-col gap-1.5 pointer-events-none">
-    <!-- Row 1: 出餐托盤 (Serving Tray - 4 Slots + Trash) -->
     <div id="serving-tray-bar" class="glass-dark rounded-2xl px-2 py-1.5 flex items-center gap-1.5 pointer-events-auto shadow-xl">
       <div class="text-[10px] font-black text-amber-300 leading-tight text-center px-1 shrink-0">
         出餐<br>托盤
       </div>
-      <div id="tray-slots" class="grid grid-cols-4 gap-1.5 flex-1">
-        <!-- Rendered dynamically -->
-      </div>
+      <div id="tray-slots" class="grid grid-cols-4 gap-1.5 flex-1"></div>
       <div id="tray-trash-drop" class="w-10 h-11 rounded-xl bg-emerald-900/70 border border-emerald-400/40 flex flex-col items-center justify-center text-emerald-200 shrink-0" title="拖到此處丟棄">
         <span class="text-sm leading-none">🗑️</span>
         <span class="text-[9px] font-bold">丟棄</span>
       </div>
     </div>
 
-    <!-- Row 2: 訂單區 (Chronological Order Bar) -->
     <div class="glass-dark rounded-2xl px-2 py-1.5 pointer-events-auto shadow-xl">
-      <div id="order-bar-list" class="flex items-stretch gap-2 overflow-x-auto no-scrollbar min-h-[76px]">
-        <div class="w-full flex items-center justify-center text-xs text-stone-400 font-bold py-4">
-          點擊上方「休息中」招牌開始營業，訂單會依點單順序排列於此
-        </div>
-      </div>
+      <div id="order-bar-list" class="flex items-stretch gap-2 overflow-x-auto no-scrollbar min-h-[76px]"></div>
     </div>
   </footer>
 
-  <!-- Unified Shop Modal (Restock + Seating Furniture Tabs) -->
+  <!-- Unified Shop Modal -->
   <div id="modal-shop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="glass-light rounded-3xl max-w-lg w-full max-h-[82vh] flex flex-col p-4 text-stone-800 shadow-2xl">
       <div class="flex items-center justify-between mb-3">
@@ -314,21 +322,21 @@
   <div id="modal-help" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="glass-light rounded-3xl max-w-md w-full max-h-[82vh] overflow-y-auto p-5 text-stone-800 shadow-2xl">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-base font-black text-red-800">🍳 巷口早餐店 玩法指南</h2>
+        <h2 class="text-base font-black text-red-800">🍳 巷口早餐店 擬真版指南</h2>
         <button id="close-help" class="btn-press bg-stone-200 rounded-xl px-3 py-1 text-sm font-black">✕</button>
       </div>
       <div class="space-y-2 text-xs text-stone-700 leading-relaxed">
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5">
-          <b>1. 左右滑動切換三區：</b>在畫面上半部或邊緣左右滑動（或點上方分頁），自由切換 <b>🪑 內用區</b>、<b>🍳 煎台</b>、<b>🧋 飲料區</b>。
+          <b>1. 食材融合：</b>在煎台上直接把配料（如起司、雞蛋、火腿、培根）疊到蛋餅皮、吐司、蘿蔔糕或油麵上，即會<b>立體融合</b>成蛋餅卷、厚吐司三明治等料理！
         </div>
         <div class="bg-orange-50 border border-orange-200 rounded-xl p-2.5">
-          <b>2. 嚴格煎鏟操作（方案 B）：</b>徒手把生食材拖上鐵板後，<b>不能徒手拿取</b>！拖動木柄煎鏟碰到未雙面熟的食物會<b>自動翻面</b>；雙面金黃（或焦掉）時碰到會<b>自動鏟起</b>，直接拖到白盤(內用)、外帶盒(外帶)或垃圾桶。
+          <b>2. 煎鏟直覺手勢：</b>熱煎台不可徒手拿取。拖煎鏟到食物上<b>停住不動 0.35 秒</b>即可鏟起；<b>上下快速揮動</b>即可立體拋翻 180°！
         </div>
-        <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5">
-          <b>3. 飲料區雙杯＋封口機：</b><b>內用杯</b>裝滿即可放上托盤；<b>外帶杯</b>裝滿後須拖進<b>封口機</b>壓膜才算完成！
+        <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+          <b>3. 傾倒擠醬進度條：</b>拖醬料瓶停在煎台或盤盒食物上方，會自動傾倒擠出立體醬紋，進度條跑滿 100% 即完成加醬。
         </div>
         <div class="bg-teal-50 border border-teal-200 rounded-xl p-2.5">
-          <b>4. 內用 vs 外帶出餐：</b>外帶客人在吧台等；內用客人點完會走去內用區坐下。把完成的餐點/飲料放到下方<b>出餐托盤</b>，再從托盤直接拖給對應的客人即可！點擊下方訂單卡可快速跳轉到該客人位置。
+          <b>4. 三種超順出餐法：</b>裝進白盤(內用)或外帶盒(外帶)後，可<b>直接拖給吧台客人</b>、<b>拖到出餐托盤</b>帶去內用區，或<b>直接拖到底部對應的訂單卡</b>上放開即可出餐！
         </div>
       </div>
       <button id="btn-help-ok" class="mt-4 w-full btn-press bg-red-700 text-white rounded-xl py-2.5 text-xs font-black">了解，開始營業！</button>
@@ -348,33 +356,27 @@
           <input id="setting-volume" type="range" min="0" max="100" value="80" class="w-32 accent-red-700" />
         </div>
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] leading-relaxed">
-          <b>iPad 全螢幕小技巧：</b>在 Safari 點擊右上角「分享」按鈕 → 選擇「加入主畫面」，從桌面打開就能享受完全無網址列的滿版直立體驗！
+          <b>iPad 全螢幕小技巧：</b>在 Safari 點擊右上角「分享」→「加入主畫面」，從桌面打開即為無網址列滿版體驗！
         </div>
       </div>
       <div class="flex items-center justify-between gap-2">
-        <button id="btn-reset-save" class="btn-press bg-rose-100 border border-rose-300 text-rose-800 rounded-xl px-3 py-2 text-xs font-black">
-          🗑️ 重置存檔
-        </button>
-        <button id="btn-close-settings-ok" class="btn-press bg-stone-800 text-white rounded-xl px-5 py-2 text-xs font-black">
-          完成
-        </button>
+        <button id="btn-reset-save" class="btn-press bg-rose-100 border border-rose-300 text-rose-800 rounded-xl px-3 py-2 text-xs font-black">🗑️ 重置存檔</button>
+        <button id="btn-close-settings-ok" class="btn-press bg-stone-800 text-white rounded-xl px-5 py-2 text-xs font-black">完成</button>
       </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. DATA DEFINITIONS, RECIPES, CHARACTERS & SAVE SYSTEM
+    // 1. DATA DEFINITIONS, FUSION RECIPES, CHARACTERS & SAVE SYSTEM
     // =========================================================================
-    const SAVE_KEY = 'morning_breakfast_3d_ipad_v3';
+    const SAVE_KEY = 'morning_breakfast_3d_ipad_v4';
 
     const INGREDIENTS = [
-      // Row 1 (Main bases)
       { id: 'crepe',  name: '蛋餅皮', color: '#f4e7ba', cooked: '#d89e3c', cost: 20, row: 0, col: 0 },
       { id: 'toast',  name: '吐司',   color: '#f5e2c3', cooked: '#c68842', cost: 20, row: 0, col: 1 },
       { id: 'radish', name: '蘿蔔糕', color: '#f6f2e8', cooked: '#c9853b', cost: 25, row: 0, col: 2 },
       { id: 'noodle', name: '油麵',   color: '#e9c46a', cooked: '#b57c2e', cost: 30, row: 0, col: 3 },
-      // Row 2 (Proteins & cheese)
       { id: 'egg',    name: '雞蛋',   color: '#fff9e6', cooked: '#f0b92b', cost: 20, row: 1, col: 0 },
       { id: 'ham',    name: '火腿',   color: '#f28b8b', cooked: '#c44545', cost: 25, row: 1, col: 1 },
       { id: 'bacon',  name: '培根',   color: '#c84b4b', cooked: '#78221d', cost: 30, row: 1, col: 2 },
@@ -382,14 +384,15 @@
     ];
 
     const DISH_RECIPES = [
-      { id: 'eggpie',       name: '原味蛋餅',   price: 35, req: ['crepe', 'egg'],           icon: '🌯', hint: '蛋餅皮+雞蛋' },
-      { id: 'ham_pie',      name: '火腿蛋餅',   price: 45, req: ['crepe', 'egg', 'ham'],    icon: '🌯', hint: '蛋餅皮+蛋+火腿' },
-      { id: 'cheese_pie',   name: '起司蛋餅',   price: 45, req: ['crepe', 'egg', 'cheese'], icon: '🧀', hint: '蛋餅皮+蛋+起司' },
-      { id: 'bacon_pie',    name: '培根蛋餅',   price: 50, req: ['crepe', 'egg', 'bacon'],  icon: '🥓', hint: '蛋餅皮+蛋+培根' },
-      { id: 'radish_egg',   name: '蘿蔔糕加蛋', price: 50, req: ['radish', 'egg'],          icon: '🍱', hint: '蘿蔔糕+雞蛋' },
-      { id: 'ham_toast',    name: '火腿蛋吐司', price: 45, req: ['toast', 'egg', 'ham'],    icon: '🥪', hint: '吐司+蛋+火腿' },
-      { id: 'bacon_toast',  name: '培根蛋吐司', price: 50, req: ['toast', 'egg', 'bacon'],  icon: '🥪', hint: '吐司+蛋+培根' },
-      { id: 'noodle_egg',   name: '鐵板麵加蛋', price: 60, req: ['noodle', 'egg'],          icon: '🍝', hint: '油麵+雞蛋' },
+      { id: 'eggpie',       name: '原味蛋餅',   price: 35, req: ['crepe', 'egg'],           icon: '🌯' },
+      { id: 'cheese_pie',   name: '起司蛋餅',   price: 45, req: ['crepe', 'egg', 'cheese'], icon: '🧀' },
+      { id: 'ham_pie',      name: '火腿蛋餅',   price: 45, req: ['crepe', 'egg', 'ham'],    icon: '🌯' },
+      { id: 'bacon_pie',    name: '培根蛋餅',   price: 50, req: ['crepe', 'egg', 'bacon'],  icon: '🥓' },
+      { id: 'cheese_toast', name: '起司蛋吐司', price: 45, req: ['toast', 'egg', 'cheese'], icon: '🥪' },
+      { id: 'ham_toast',    name: '火腿蛋吐司', price: 45, req: ['toast', 'egg', 'ham'],    icon: '🥪' },
+      { id: 'bacon_toast',  name: '培根蛋吐司', price: 50, req: ['toast', 'egg', 'bacon'],  icon: '🥪' },
+      { id: 'radish_egg',   name: '蘿蔔糕加蛋', price: 50, req: ['radish', 'egg'],          icon: '🍱' },
+      { id: 'noodle_egg',   name: '鐵板麵加蛋', price: 60, req: ['noodle', 'egg'],          icon: '🍝' },
     ];
 
     const DRINKS = [
@@ -400,17 +403,16 @@
     ];
 
     const SAUCES = [
-      { id: 'soy',     name: '醬油膏', color: '#2b1810', cap: '#dc2626' },
-      { id: 'chili',   name: '甜辣醬', color: '#ea580c', cap: '#f97316' },
-      { id: 'ketchup', name: '番茄醬', color: '#dc2626', cap: '#ef4444' },
+      { id: 'soy',     name: '醬油膏', color: '#2b1810', gloss: '#4e2b1a', cap: '#dc2626' },
+      { id: 'chili',   name: '甜辣醬', color: '#ea580c', gloss: '#fb923c', cap: '#f97316' },
+      { id: 'ketchup', name: '番茄醬', color: '#dc2626', gloss: '#f87171', cap: '#ef4444' },
     ];
 
-    // Authentic Taiwanese Seating Furniture ONLY (No novelty clutter)
     const FURNITURE_CATALOG = [
-      { id: 'red_round_2', name: '紅圓桌雙人組',   price: 180, seats: 2, icon: '🔴', desc: '經典台式紅圓桌 + 2張塑膠凳' },
-      { id: 'sq_fold_2',   name: '雙人摺疊方桌',   price: 220, seats: 2, icon: '⬜', desc: '白色摺疊方桌 + 2張塑膠凳' },
-      { id: 'rect_fold_4', name: '四人摺疊長桌',   price: 380, seats: 4, icon: '🍽️', desc: '寬敞摺疊長桌 + 4張塑膠凳' },
-      { id: 'wall_bar_1',  name: '靠牆高腳單人座', price: 150, seats: 1, icon: '🪑', desc: '省空間木紋單人吧台座' },
+      { id: 'red_round_2', name: '紅圓桌雙人組',     price: 180, seats: 2, icon: '🔴', desc: '經典台式紅圓桌 + 2張塑膠凳' },
+      { id: 'sq_fold_2',   name: '雙人摺疊方桌',     price: 220, seats: 2, icon: '⬜', desc: '白色摺疊方桌 + 2張塑膠凳' },
+      { id: 'rect_fold_4', name: '四人摺疊長桌',     price: 380, seats: 4, icon: '🍽️', desc: '寬敞摺疊長桌 + 4張塑膠凳' },
+      { id: 'wall_bar_1',  name: '靠牆高腳單人座',   price: 150, seats: 1, icon: '🪑', desc: '省空間木紋單人吧台座' },
       { id: 'table_caddy', name: '餐具醬料衛生紙組', price: 120, seats: 0, icon: '🥢', desc: '提升內用小費與客人耐心' },
     ];
 
@@ -419,21 +421,51 @@
       { uid: 'f_init_2', type: 'red_round_2', x:  1.7, z:  1.0, rot: 0, tableNum: 2 },
     ];
 
-    // 8 Distinctive Taiwanese Regulars
     const CHARACTERS = [
       { id: 'aming',  name: '上班族阿明', avatar: '👨‍💼', skin: '#f3cfb3', shirt: '#f8fafc', jacket: '#1e3a5f', tie: '#dc2626', hair: '#1c1917', style: 'glasses_tie' },
+      { id: 'meizhu', name: '捲髮阿姨美珠', avatar: '👩', skin: '#f0c4a0', shirt: '#dc2626', jacket: '#dc2626', tie: null,      hair: '#3b2c26', style: 'perm' },
+      { id: 'xiaokai',name: '外送員小凱', avatar: '🛵',   skin: '#ecc29e', shirt: '#84cc16', jacket: '#0f766e', tie: null,      hair: '#1c1917', style: 'helmet' },
       { id: 'ching',  name: '高中生小晴', avatar: '👧',   skin: '#fce0c8', shirt: '#ffffff', jacket: '#1e293b', tie: '#e11d48', hair: '#27201c', style: 'ponytail' },
-      { id: 'linma',  name: '菜市場林媽媽', avatar: '👩', skin: '#f0c4a0', shirt: '#dc2626', jacket: '#dc2626', tie: null,      hair: '#3b2c26', style: 'perm_pearl' },
-      { id: 'ahong',  name: '工地大哥阿宏', avatar: '👷', skin: '#d9a173', shirt: '#2563eb', jacket: '#2563eb', tie: '#ffffff', hair: '#1c1917', style: 'hardhat' },
-      { id: 'kevin',  name: '文青凱文',   avatar: '🧑‍🎨', skin: '#f5d5bc', shirt: '#4d7c0f', jacket: '#4d7c0f', tie: null,      hair: '#292524', style: 'beanie_glasses' },
-      { id: 'xiaoyu', name: '外送員小宇', avatar: '🛵',   skin: '#ecc29e', shirt: '#84cc16', jacket: '#0f766e', tie: null,      hair: '#1c1917', style: 'helmet' },
-      { id: 'uncle',  name: '運動陳伯伯', avatar: '👴',   skin: '#e8b992', shirt: '#0284c7', jacket: '#0284c7', tie: null,      hair: '#e5e7eb', style: 'headband' },
-      { id: 'chloe',  name: '美甲師Chloe', avatar: '💅',  skin: '#fde4d2', shirt: '#c084fc', jacket: '#a855f7', tie: null,      hair: '#6b4226', style: 'beret' },
+      { id: 'ahong',  name: '運動大叔阿宏', avatar: '🏃', skin: '#d9a173', shirt: '#0284c7', jacket: '#0284c7', tie: null,      hair: '#1c1917', style: 'headband' },
+      { id: 'anan',   name: '文青安安',   avatar: '🎨',   skin: '#fde4d2', shirt: '#c084fc', jacket: '#a855f7', tie: null,      hair: '#6b4226', style: 'beret' },
+      { id: 'acai',   name: '草帽阿公阿財', avatar: '👴', skin: '#e8b992', shirt: '#fef3c7', jacket: '#92400e', tie: null,      hair: '#e5e7eb', style: 'strawhat' },
+      { id: 'ajie',   name: '大學生阿傑', avatar: '🎧',   skin: '#f5d5bc', shirt: '#111827', jacket: '#374151', tie: null,      hair: '#1c1917', style: 'headphones' },
     ];
+
+    // Check if two ingredient arrays can fuse into a valid recipe (or valid partial prefix of a recipe)
+    function canFuseComponents(listA, listB) {
+      const combined = [...listA, ...listB];
+      // Prevent duplicate identical ingredient in same dish
+      if (new Set(combined).size !== combined.length) return null;
+      const sorted = [...combined].sort();
+      // Exact recipe match
+      for (const r of DISH_RECIPES) {
+        if (r.req.length === sorted.length && [...r.req].sort().every((v, i) => v === sorted[i])) {
+          return { combined: sorted, recipe: r, label: r.name };
+        }
+      }
+      // Partial valid subset of at least one recipe (e.g. crepe + cheese waiting for egg)
+      const possible = DISH_RECIPES.find(r => sorted.every(ing => r.req.includes(ing)));
+      if (possible) {
+        const names = sorted.map(id => INGREDIENTS.find(x => x.id === id)?.name || id).join('+');
+        return { combined: sorted, recipe: null, label: names };
+      }
+      return null;
+    }
+
+    function matchDishFromIngredients(ingList) {
+      const sorted = [...ingList].sort();
+      for (const r of DISH_RECIPES) {
+        if (r.req.length === sorted.length && [...r.req].sort().every((v, i) => v === sorted[i])) {
+          return r;
+        }
+      }
+      return null;
+    }
 
     function getDefaultSave() {
       const stock = { dinein_cup: 30, takeout_cup: 30 };
-      INGREDIENTS.forEach(i => stock[i.id] = 40);
+      INGREDIENTS.forEach(i => stock[i.id] = 45);
       return {
         cash: 600,
         day: 1,
@@ -450,14 +482,11 @@
         const p = JSON.parse(raw);
         const def = getDefaultSave();
         return {
-          ...def,
-          ...p,
+          ...def, ...p,
           stock: { ...def.stock, ...(p.stock || {}) },
           furniture: Array.isArray(p.furniture) && p.furniture.length ? p.furniture : def.furniture,
         };
-      } catch (e) {
-        return getDefaultSave();
-      }
+      } catch (e) { return getDefaultSave(); }
     }
 
     let save = loadSave();
@@ -466,7 +495,7 @@
     }
 
     // =========================================================================
-    // 2. CORE RUNTIME STATE & WEB AUDIO SYNTHESIZED ENGINE
+    // 2. RUNTIME STATE & WEB AUDIO SYNTHESIZER
     // =========================================================================
     const ZONE_X = [-14, 0, 14]; // 0: Seating, 1: Kitchen, 2: Drinks
     let currentZone = 1;
@@ -478,9 +507,8 @@
     let diningEditMode = false;
     let threeReady = false;
 
-    // Serving Tray (4 persistent slots across all 3 zones)
     let servingTray = [null, null, null, null];
-    let trayDragState = null; // { slotIdx, item, clientX, clientY }
+    let trayDragState = null;
 
     class AudioEngine {
       constructor() {
@@ -497,9 +525,7 @@
             const AC = window.AudioContext || window.webkitAudioContext;
             if (AC) this.ctx = new AC();
           }
-          if (this.ctx && this.ctx.state === 'suspended') {
-            this.ctx.resume().catch(() => {});
-          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
           if (this.ctx && !this.sizzleStarted) this.startSizzleLoop();
         } catch (e) {}
       }
@@ -510,41 +536,28 @@
           const data = buf.getChannelData(0);
           let b0 = 0, b1 = 0, b2 = 0;
           for (let i = 0; i < bufSize; i++) {
-            const white = Math.random() * 2 - 1;
-            b0 = 0.997 * b0 + white * 0.029;
-            b1 = 0.985 * b1 + white * 0.032;
-            b2 = 0.950 * b2 + white * 0.048;
-            // Pink-ish noise + occasional oil pop crackle
-            const crackle = Math.random() < 0.002 ? (Math.random() * 2 - 1) * 1.4 : 0;
-            data[i] = (b0 + b1 + b2 + white * 0.25) * 0.35 + crackle;
+            const w = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + w * 0.029;
+            b1 = 0.985 * b1 + w * 0.032;
+            b2 = 0.950 * b2 + w * 0.048;
+            const crackle = Math.random() < 0.0022 ? (Math.random() * 2 - 1) * 1.45 : 0;
+            data[i] = (b0 + b1 + b2 + w * 0.25) * 0.35 + crackle;
           }
           const src = this.ctx.createBufferSource();
-          src.buffer = buf;
-          src.loop = true;
-
+          src.buffer = buf; src.loop = true;
           const filter = this.ctx.createBiquadFilter();
-          filter.type = 'bandpass';
-          filter.frequency.value = 2800;
-          filter.Q.value = 0.7;
-
+          filter.type = 'bandpass'; filter.frequency.value = 2850; filter.Q.value = 0.7;
           const gain = this.ctx.createGain();
           gain.gain.value = 0;
-
-          src.connect(filter);
-          filter.connect(gain);
-          gain.connect(this.ctx.destination);
+          src.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
           src.start();
-
-          this.sizzleGain = gain;
-          this.sizzleStarted = true;
+          this.sizzleGain = gain; this.sizzleStarted = true;
         } catch (e) {}
       }
-      setSizzleLevel(itemCount) {
+      setSizzleLevel(count) {
         if (!this.sizzleGain || !this.ctx) return;
         try {
-          const target = (this.muted || itemCount <= 0)
-            ? 0
-            : Math.min(0.18, (0.045 + itemCount * 0.028) * this.masterVol);
+          const target = (this.muted || count <= 0) ? 0 : Math.min(0.18, (0.045 + count * 0.028) * this.masterVol);
           this.sizzleGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.1);
         } catch (e) {}
       }
@@ -557,10 +570,8 @@
           const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
           const d = buf.getChannelData(0);
           for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
-          const src = this.ctx.createBufferSource();
-          src.buffer = buf;
-          const f = this.ctx.createBiquadFilter();
-          f.type = 'bandpass'; f.frequency.value = freq || 3200; f.Q.value = 0.9;
+          const src = this.ctx.createBufferSource(); src.buffer = buf;
+          const f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq || 3200; f.Q.value = 0.9;
           const g = this.ctx.createGain();
           g.gain.setValueAtTime((vol || 0.18) * this.masterVol, this.ctx.currentTime);
           g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
@@ -586,9 +597,11 @@
       }
       hotDrop()    { this.noiseBurst(0.28, 3600, 0.24); this.tone(620, 0.06, 'triangle', 0.09, 260); }
       hotWarn()    { this.noiseBurst(0.12, 4200, 0.16); this.tone(320, 0.09, 'sawtooth', 0.08, 180); }
-      spatulaFlip(){ this.noiseBurst(0.16, 4800, 0.15); this.tone(1250, 0.06, 'sawtooth', 0.05, 620); this.tone(420, 0.1, 'triangle', 0.1, 740); }
-      scoop()      { this.tone(920, 0.06, 'triangle', 0.08, 1380); }
-      squirt()     { this.tone(290, 0.11, 'sine', 0.12, 120); this.noiseBurst(0.09, 1400, 0.08); }
+      spatulaFlip(){ this.noiseBurst(0.16, 4800, 0.16); this.tone(1250, 0.06, 'sawtooth', 0.05, 620); this.tone(420, 0.1, 'triangle', 0.1, 760); }
+      scoop()      { this.tone(920, 0.06, 'triangle', 0.09, 1420); }
+      fuse()       { this.tone(660, 0.09, 'triangle', 0.12); setTimeout(() => this.tone(990, 0.14, 'sine', 0.13), 75); this.noiseBurst(0.15, 3400, 0.12); }
+      squirt()     { this.tone(280, 0.08, 'sine', 0.09, 130); this.noiseBurst(0.07, 1500, 0.07); }
+      sauceDone()  { this.tone(880, 0.08, 'sine', 0.1); setTimeout(() => this.tone(1320, 0.14, 'sine', 0.11), 80); }
       pour()       { this.noiseBurst(0.45, 1100, 0.12); this.tone(380, 0.35, 'sine', 0.05, 580); }
       sealer()     { this.noiseBurst(0.14, 2200, 0.18); this.tone(240, 0.08, 'square', 0.09, 120); setTimeout(() => this.tone(880, 0.08, 'sine', 0.08), 110); }
       clink()      { this.tone(1360, 0.07, 'sine', 0.09, 1080); }
@@ -599,7 +612,7 @@
     const audio = new AudioEngine();
 
     // =========================================================================
-    // 3. UI HELPERS & EARLY EVENT BINDING (BOUND BEFORE THREE.JS!)
+    // 3. UI HELPERS & EARLY EVENT BINDING (NEVER FREEZES)
     // =========================================================================
     function showToast(text, color) {
       const el = document.createElement('div');
@@ -630,6 +643,7 @@
       const openBtn = document.getElementById('btn-toggle-open');
       const comboEl = document.getElementById('hud-combo');
       const editBtn = document.getElementById('btn-dining-edit');
+      const hintPill = document.getElementById('spatula-hint-pill');
 
       if (cashEl) cashEl.textContent = '$' + save.cash;
       if (dayEl) dayEl.textContent = '第' + save.day + '天';
@@ -640,19 +654,15 @@
           : 'btn-press px-2 py-0.5 rounded-lg bg-stone-700 text-stone-100 text-[11px] font-black border border-white/15';
       }
       if (comboEl) {
-        if (combo > 1) {
-          comboEl.classList.remove('hidden');
-          comboEl.textContent = '🔥x' + combo;
-        } else {
-          comboEl.classList.add('hidden');
-        }
+        comboEl.classList.toggle('hidden', combo <= 1);
+        comboEl.textContent = '🔥x' + combo;
       }
       if (editBtn) {
         editBtn.classList.toggle('hidden', currentZone !== 0);
         editBtn.textContent = diningEditMode ? '✅ 完成佈置' : '🪑 佈置';
       }
+      if (hintPill) hintPill.classList.toggle('hidden', currentZone !== 1);
 
-      // Segmented Zone Indicator
       for (let i = 0; i < 3; i++) {
         const btn = document.getElementById('seg-zone-' + i);
         if (!btn) continue;
@@ -661,7 +671,6 @@
           : 'btn-press rounded-full px-3 py-1 text-[11px] font-black flex items-center gap-1 text-stone-300';
       }
 
-      // Live badge counts for waiting customers
       const dineInCount = orders.filter(o => o.mode === 'dinein' && o.state !== 'eating').length;
       const takeoutCount = orders.filter(o => o.mode === 'takeout').length;
       const b0 = document.getElementById('badge-zone-0');
@@ -718,6 +727,33 @@
       return true;
     }
 
+    function getActiveDeliveringPayload() {
+      if (trayDragState) return trayDragState.item;
+      if (dragState && dragState.type === 'assembly_dish' && dragState.dish.matched) {
+        return {
+          kind: 'dish',
+          id: dragState.dish.matched.id,
+          name: dragState.dish.matched.name,
+          mode: dragState.dish.mode,
+          sauce: dragState.dish.sauce,
+        };
+      }
+      if (dragState && dragState.type === 'filled_cup' && dragState.cup.ready) {
+        return {
+          kind: 'drink',
+          id: dragState.cup.drinkId,
+          mode: dragState.cup.mode,
+        };
+      }
+      return null;
+    }
+
+    function doesOrderAcceptPayload(order, payload) {
+      if (!payload || order.state === 'eating') return false;
+      if (payload.mode !== order.mode) return false;
+      return order.items.some(it => !it.delivered && it.kind === payload.kind && it.id === payload.id);
+    }
+
     function renderOrderBar() {
       const list = document.getElementById('order-bar-list');
       if (!list) return;
@@ -727,10 +763,12 @@
         </div>`;
         return;
       }
+      const activePayload = getActiveDeliveringPayload();
       list.innerHTML = orders.map(o => {
         const pct = Math.max(0, Math.min(100, (o.patience / o.maxPatience) * 100));
         const barCol = pct > 50 ? '#4ade80' : pct > 25 ? '#facc15' : '#ef4444';
         const isDine = o.mode === 'dinein';
+        const isMatch = doesOrderAcceptPayload(o, activePayload);
         const locBadge = isDine
           ? `<span class="px-1.5 py-0.5 rounded bg-teal-600 text-white text-[9px] font-black">內用 ${o.tableNum}桌</span>`
           : `<span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] font-black">外帶 吧台</span>`;
@@ -738,11 +776,11 @@
           const check = it.delivered ? '☑' : '☐';
           const cls = it.delivered ? 'line-through text-stone-400' : 'text-stone-800 font-bold';
           const extra = it.kind === 'dish'
-            ? (it.sauce ? `(${SAUCES.find(s => s.id === it.sauce)?.name})` : '')
+            ? (it.sauce ? `(加${SAUCES.find(s => s.id === it.sauce)?.name})` : '')
             : (isDine ? '(內用杯)' : '(封口)');
           return `<div class="text-[10px] leading-tight truncate ${cls}">${check} ${it.name}${extra}</div>`;
         }).join('');
-        return `<button onclick="window.focusOrder('${o.id}')" class="btn-press shrink-0 w-[142px] bg-[#fffcf5] border border-amber-300/80 rounded-xl p-1.5 text-left flex flex-col justify-between shadow">
+        return `<button data-order-id="${o.id}" onclick="window.focusOrder('${o.id}')" class="order-card-btn btn-press shrink-0 w-[144px] bg-[#fffcf5] border border-amber-300/80 rounded-xl p-1.5 text-left flex flex-col justify-between shadow transition-all ${isMatch ? 'order-card-match' : ''}">
           <div>
             <div class="flex items-center justify-between gap-1 mb-0.5">
               <span class="text-[11px] font-black text-red-800">#${String(o.seq).padStart(2, '0')}</span>
@@ -798,7 +836,7 @@
           + '</div>';
       } else {
         const totalSeats = computeTotalSeats();
-        body.innerHTML = `<div class="text-xs text-stone-600 mb-2 font-bold">目前內用總座位數：<span class="text-teal-700 font-black">${totalSeats} 席</span>（買越多桌椅，越多內用客人上門！）</div>`
+        body.innerHTML = `<div class="text-xs text-stone-600 mb-2 font-bold">目前內用總座位數：<span class="text-teal-700 font-black">${totalSeats} 席</span></div>`
           + '<div class="grid grid-cols-2 gap-2">'
           + FURNITURE_CATALOG.map(f => {
             const can = save.cash >= f.price;
@@ -820,10 +858,7 @@
       if (save.cash < cost) return;
       save.cash -= cost;
       save.stock[id] = (save.stock[id] || 0) + 20;
-      persistSave();
-      audio.coin();
-      updateHUD();
-      renderShopModal();
+      persistSave(); audio.coin(); updateHUD(); renderShopModal();
     };
 
     window.buyFurnitureItem = function(typeId) {
@@ -832,15 +867,11 @@
       save.cash -= cat.price;
       const existingTables = save.furniture.filter(f => f.tableNum).length;
       save.furniture.push({
-        uid: 'f_' + Date.now(),
-        type: typeId,
-        x: (Math.random() - 0.5) * 2.4,
-        z: (Math.random() - 0.5) * 2.2,
-        rot: 0,
-        tableNum: cat.seats > 0 ? existingTables + 1 : 0,
+        uid: 'f_' + Date.now(), type: typeId,
+        x: (Math.random() - 0.5) * 2.4, z: (Math.random() - 0.5) * 2.2,
+        rot: 0, tableNum: cat.seats > 0 ? existingTables + 1 : 0,
       });
-      persistSave();
-      audio.coin();
+      persistSave(); audio.coin();
       if (threeReady) rebuildDiningFurniture();
       updateHUD();
       document.getElementById('modal-shop').classList.add('hidden');
@@ -852,158 +883,135 @@
     };
 
     function computeTotalSeats() {
-      let n = 0;
-      save.furniture.forEach(f => {
+      return save.furniture.reduce((sum, f) => {
         const cat = FURNITURE_CATALOG.find(c => c.id === f.type);
-        if (cat) n += cat.seats;
-      });
-      return n;
+        return sum + (cat ? cat.seats : 0);
+      }, 0);
     }
 
     function bindEarlyUIEvents() {
-      try {
-        // Unlock AudioContext on very first touch/pointer anywhere
-        const unlockOnce = () => { audio.unlock(); };
-        window.addEventListener('pointerdown', unlockOnce, { passive: true });
-        window.addEventListener('touchstart', unlockOnce, { passive: true });
+      const unlockOnce = () => { audio.unlock(); };
+      window.addEventListener('pointerdown', unlockOnce, { passive: true });
+      window.addEventListener('touchstart', unlockOnce, { passive: true });
 
-        document.getElementById('btn-retry-load').addEventListener('click', () => location.reload());
-        document.getElementById('btn-toggle-open').addEventListener('click', toggleShopOpen);
+      document.getElementById('btn-retry-load').addEventListener('click', () => location.reload());
+      document.getElementById('btn-toggle-open').addEventListener('click', toggleShopOpen);
+      document.getElementById('seg-zone-0').addEventListener('click', () => setZone(0));
+      document.getElementById('seg-zone-1').addEventListener('click', () => setZone(1));
+      document.getElementById('seg-zone-2').addEventListener('click', () => setZone(2));
 
-        document.getElementById('seg-zone-0').addEventListener('click', () => setZone(0));
-        document.getElementById('seg-zone-1').addEventListener('click', () => setZone(1));
-        document.getElementById('seg-zone-2').addEventListener('click', () => setZone(2));
-
-        document.getElementById('btn-dining-edit').addEventListener('click', () => {
-          diningEditMode = !diningEditMode;
-          if (diningGridHelper) diningGridHelper.visible = diningEditMode;
-          if (!diningEditMode) selectFurniture(null);
-          updateHUD();
-        });
-
-        document.getElementById('btn-shop').addEventListener('click', () => {
-          activeShopTab = currentZone === 0 ? 'furniture' : 'restock';
-          renderShopModal();
-          document.getElementById('modal-shop').classList.remove('hidden');
-        });
-        document.getElementById('tab-restock').addEventListener('click', () => { activeShopTab = 'restock'; renderShopModal(); });
-        document.getElementById('tab-furniture').addEventListener('click', () => { activeShopTab = 'furniture'; renderShopModal(); });
-        document.getElementById('close-shop').addEventListener('click', () => document.getElementById('modal-shop').classList.add('hidden'));
-
-        document.getElementById('btn-sound').addEventListener('click', () => {
-          audio.muted = !audio.muted;
-          document.getElementById('btn-sound').textContent = audio.muted ? '🔇' : '🔊';
-          if (audio.muted) audio.setSizzleLevel(0);
-        });
-
-        document.getElementById('btn-fullscreen').addEventListener('click', () => {
-          const el = document.documentElement;
-          const req = el.requestFullscreen || el.webkitRequestFullscreen;
-          const exit = document.exitFullscreen || document.webkitExitFullscreen;
-          if (!req) {
-            showToast('iPad Safari 請點「分享 → 加入主畫面」即可全螢幕！', '#bae6fd');
-            return;
-          }
-          if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-            Promise.resolve(req.call(el)).catch(() => {
-              showToast('iPad Safari 請點「分享 → 加入主畫面」即可全螢幕！', '#bae6fd');
-            });
-          } else if (exit) {
-            Promise.resolve(exit.call(document)).catch(() => {});
-          }
-        });
-
-        document.getElementById('btn-help').addEventListener('click', () => document.getElementById('modal-help').classList.remove('hidden'));
-        document.getElementById('close-help').addEventListener('click', () => document.getElementById('modal-help').classList.add('hidden'));
-        document.getElementById('btn-help-ok').addEventListener('click', () => document.getElementById('modal-help').classList.add('hidden'));
-
-        document.getElementById('btn-settings').addEventListener('click', () => document.getElementById('modal-settings').classList.remove('hidden'));
-        document.getElementById('close-settings').addEventListener('click', () => document.getElementById('modal-settings').classList.add('hidden'));
-        document.getElementById('btn-close-settings-ok').addEventListener('click', () => document.getElementById('modal-settings').classList.add('hidden'));
-
-        document.getElementById('setting-volume').addEventListener('input', (e) => {
-          audio.masterVol = Number(e.target.value) / 100;
-        });
-
-        document.getElementById('btn-furn-rotate').addEventListener('click', () => {
-          if (!selectedFurniture) return;
-          selectedFurniture.data.rot = (selectedFurniture.data.rot || 0) + Math.PI / 2;
-          selectedFurniture.group.rotation.y = selectedFurniture.data.rot;
-          persistSave();
-          audio.clink();
-        });
-
-        document.getElementById('btn-furn-store').addEventListener('click', () => {
-          if (!selectedFurniture) return;
-          const cat = FURNITURE_CATALOG.find(c => c.id === selectedFurniture.data.type);
-          const refund = cat ? Math.round(cat.price * 0.75) : 50;
-          save.cash += refund;
-          save.furniture = save.furniture.filter(f => f.uid !== selectedFurniture.uid);
-          persistSave();
-          selectFurniture(null);
-          if (threeReady) rebuildDiningFurniture();
-          audio.coin();
-          updateHUD();
-          showToast('已收回家具，退回 $' + refund, '#fde047');
-        });
-
-        document.getElementById('btn-furn-done').addEventListener('click', () => selectFurniture(null));
-
-        document.getElementById('btn-reset-save').addEventListener('click', () => {
-          try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-          save = getDefaultSave();
-          servingTray = [null, null, null, null];
-          if (threeReady) rebuildDiningFurniture();
-          renderServingTray();
-          updateHUD();
-          document.getElementById('modal-settings').classList.add('hidden');
-          showToast('存檔已重置！', '#fca5a5');
-        });
-
-        // Serving Tray Drag-to-Serve Listeners
-        const trayWrap = document.getElementById('tray-slots');
-        trayWrap.addEventListener('pointerdown', (e) => {
-          const slotEl = e.target.closest('[data-tray-slot]');
-          if (!slotEl) return;
-          const idx = Number(slotEl.dataset.traySlot);
-          const item = servingTray[idx];
-          if (!item) return;
-          e.stopPropagation();
-          audio.unlock();
-          trayDragState = { slotIdx: idx, item, clientX: e.clientX, clientY: e.clientY };
-          const ghost = document.getElementById('tray-drag-ghost');
-          document.getElementById('ghost-icon').textContent = item.icon;
-          document.getElementById('ghost-label').textContent = item.name;
-          ghost.style.left = e.clientX + 'px';
-          ghost.style.top = e.clientY + 'px';
-          ghost.classList.remove('hidden');
-        });
-
-        renderServingTray();
-        renderOrderBar();
+      document.getElementById('btn-dining-edit').addEventListener('click', () => {
+        diningEditMode = !diningEditMode;
+        if (diningGridHelper) diningGridHelper.visible = diningEditMode;
+        if (!diningEditMode) selectFurniture(null);
         updateHUD();
-      } catch (err) {
-        console.error('UI bind error:', err);
-      }
+      });
+
+      document.getElementById('btn-shop').addEventListener('click', () => {
+        activeShopTab = currentZone === 0 ? 'furniture' : 'restock';
+        renderShopModal();
+        document.getElementById('modal-shop').classList.remove('hidden');
+      });
+      document.getElementById('tab-restock').addEventListener('click', () => { activeShopTab = 'restock'; renderShopModal(); });
+      document.getElementById('tab-furniture').addEventListener('click', () => { activeShopTab = 'furniture'; renderShopModal(); });
+      document.getElementById('close-shop').addEventListener('click', () => document.getElementById('modal-shop').classList.add('hidden'));
+
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        audio.muted = !audio.muted;
+        document.getElementById('btn-sound').textContent = audio.muted ? '🔇' : '🔊';
+        if (audio.muted) audio.setSizzleLevel(0);
+      });
+
+      document.getElementById('btn-fullscreen').addEventListener('click', () => {
+        const el = document.documentElement;
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (!req) { showToast('iPad Safari 請點「分享 → 加入主畫面」即可全螢幕！', '#bae6fd'); return; }
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          Promise.resolve(req.call(el)).catch(() => showToast('iPad Safari 請點「分享 → 加入主畫面」即可全螢幕！', '#bae6fd'));
+        } else if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+      });
+
+      document.getElementById('btn-help').addEventListener('click', () => document.getElementById('modal-help').classList.remove('hidden'));
+      document.getElementById('close-help').addEventListener('click', () => document.getElementById('modal-help').classList.add('hidden'));
+      document.getElementById('btn-help-ok').addEventListener('click', () => document.getElementById('modal-help').classList.add('hidden'));
+      document.getElementById('btn-settings').addEventListener('click', () => document.getElementById('modal-settings').classList.remove('hidden'));
+      document.getElementById('close-settings').addEventListener('click', () => document.getElementById('modal-settings').classList.add('hidden'));
+      document.getElementById('btn-close-settings-ok').addEventListener('click', () => document.getElementById('modal-settings').classList.add('hidden'));
+      document.getElementById('setting-volume').addEventListener('input', (e) => { audio.masterVol = Number(e.target.value) / 100; });
+
+      document.getElementById('btn-furn-rotate').addEventListener('click', () => {
+        if (!selectedFurniture) return;
+        selectedFurniture.data.rot = (selectedFurniture.data.rot || 0) + Math.PI / 2;
+        selectedFurniture.group.rotation.y = selectedFurniture.data.rot;
+        persistSave(); audio.clink();
+      });
+
+      document.getElementById('btn-furn-store').addEventListener('click', () => {
+        if (!selectedFurniture) return;
+        const cat = FURNITURE_CATALOG.find(c => c.id === selectedFurniture.data.type);
+        const refund = cat ? Math.round(cat.price * 0.75) : 50;
+        save.cash += refund;
+        save.furniture = save.furniture.filter(f => f.uid !== selectedFurniture.uid);
+        persistSave(); selectFurniture(null);
+        if (threeReady) rebuildDiningFurniture();
+        audio.coin(); updateHUD();
+        showToast('已收回家具，退回 $' + refund, '#fde047');
+      });
+
+      document.getElementById('btn-furn-done').addEventListener('click', () => selectFurniture(null));
+
+      document.getElementById('btn-reset-save').addEventListener('click', () => {
+        try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+        save = getDefaultSave();
+        servingTray = [null, null, null, null];
+        if (threeReady) rebuildDiningFurniture();
+        renderServingTray(); updateHUD();
+        document.getElementById('modal-settings').classList.add('hidden');
+        showToast('存檔已重置！', '#fca5a5');
+      });
+
+      // Serving Tray Drag-to-Serve
+      document.getElementById('tray-slots').addEventListener('pointerdown', (e) => {
+        const slotEl = e.target.closest('[data-tray-slot]');
+        if (!slotEl) return;
+        const idx = Number(slotEl.dataset.traySlot);
+        const item = servingTray[idx];
+        if (!item) return;
+        e.stopPropagation();
+        audio.unlock();
+        trayDragState = { slotIdx: idx, item, clientX: e.clientX, clientY: e.clientY };
+        const ghost = document.getElementById('tray-drag-ghost');
+        document.getElementById('ghost-icon').textContent = item.icon;
+        document.getElementById('ghost-label').textContent = item.name;
+        document.getElementById('ghost-sub').textContent = item.mode === 'dinein' ? '拖給內用客人或訂單卡' : '拖給吧台客人或訂單卡';
+        ghost.style.left = e.clientX + 'px';
+        ghost.style.top = e.clientY + 'px';
+        ghost.classList.remove('hidden');
+        renderOrderBar();
+      });
+
+      renderServingTray();
+      renderOrderBar();
+      updateHUD();
     }
 
     // =========================================================================
-    // 4. MULTI-CDN THREE.JS LOADER (cdnjs -> jsdelivr -> unpkg)
+    // 4. MULTI-CDN THREE.JS LOADER
     // =========================================================================
     const THREE_CDNS = [
-      'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
       'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
       'https://unpkg.com/three@0.128.0/build/three.min.js',
     ];
 
     function loadThreeWithFallback(idx, onSuccess, onFail) {
       if (window.THREE) { onSuccess(); return; }
-      if (idx >= THREE_CDNS.length) { onFail('無法連線至 3D 引擎伺服器，請確認網路連線後重試。'); return; }
+      if (idx >= THREE_CDNS.length) { onFail('無法連線至 3D 引擎伺服器，請確認網路後重試。'); return; }
       const msgEl = document.getElementById('loading-msg');
       if (msgEl && idx > 0) msgEl.textContent = '切換備用線路載入 3D 引擎 (' + (idx + 1) + '/3)...';
       const s = document.createElement('script');
-      s.src = THREE_CDNS[idx];
-      s.async = true;
+      s.src = THREE_CDNS[idx]; s.async = true;
       s.onload = () => { if (window.THREE) onSuccess(); else loadThreeWithFallback(idx + 1, onSuccess, onFail); };
       s.onerror = () => loadThreeWithFallback(idx + 1, onSuccess, onFail);
       document.head.appendChild(s);
@@ -1018,12 +1026,11 @@
     }
 
     // =========================================================================
-    // 5. PROCEDURAL CANVAS TEXTURES (NO ctx.roundRect FOR SAFARI COMPAT)
+    // 5. PROCEDURAL TEXTURES & BUMP MAPS FOR REALISTIC VOLUMETRIC FOOD
     // =========================================================================
     function drawRoundRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + w - r, y);
+      ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
       ctx.quadraticCurveTo(x + w, y, x + w, y + r);
       ctx.lineTo(x + w, y + h - r);
       ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
@@ -1036,98 +1043,84 @@
 
     const TEX = {};
     function makeCanvasTex(w, h, drawFn, rx, ry) {
-      const c = document.createElement('canvas');
-      c.width = w; c.height = h;
-      const ctx = c.getContext('2d');
-      drawFn(ctx, w, h);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      drawFn(c.getContext('2d'), w, h);
       const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.RepeatWrapping;
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
       tex.repeat.set(rx || 1, ry || 1);
       return tex;
     }
 
-    // Dual-Face Food Texture Generator (shows dramatic "恰恰" sear marks on cooked face!)
+    function makeFoodBumpTex() {
+      return makeCanvasTex(128, 128, (ctx, w, h) => {
+        ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 420; i++) {
+          const v = 90 + Math.floor(Math.random() * 90);
+          ctx.fillStyle = `rgb(${v},${v},${v})`;
+          ctx.beginPath();
+          ctx.arc(Math.random() * w, Math.random() * h, 1.5 + Math.random() * 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+    }
+
     function makeFoodFaceTexture(type, cookVal) {
-      const c = document.createElement('canvas');
-      c.width = 128; c.height = 128;
+      const c = document.createElement('canvas'); c.width = 128; c.height = 128;
       const ctx = c.getContext('2d');
       const ing = INGREDIENTS.find(i => i.id === type) || INGREDIENTS[0];
       const base = new THREE.Color(ing.color);
       const cooked = new THREE.Color(ing.cooked);
-      const burnt = new THREE.Color('#1a120d');
-
+      const burnt = new THREE.Color('#1a110c');
       const t = Math.min(1, cookVal / 85);
-      const col = cookVal < 110
-        ? base.clone().lerp(cooked, t)
-        : cooked.clone().lerp(burnt, Math.min(1, (cookVal - 110) / 35));
+      const col = cookVal < 110 ? base.clone().lerp(cooked, t) : cooked.clone().lerp(burnt, Math.min(1, (cookVal - 110) / 35));
+      ctx.fillStyle = '#' + col.getHexString(); ctx.fillRect(0, 0, 128, 128);
 
-      ctx.fillStyle = '#' + col.getHexString();
-      ctx.fillRect(0, 0, 128, 128);
-
-      // Type-specific surface details + sear marks ("恰恰")
       if (type === 'crepe') {
-        // Scallion flecks
         ctx.fillStyle = '#2e7d32';
-        for (let i = 0; i < 12; i++) {
-          ctx.fillRect((i * 37) % 108 + 10, (i * 53) % 108 + 10, 6, 4);
-        }
-        if (cookVal >= 40) {
-          ctx.fillStyle = cookVal >= 120 ? 'rgba(20,12,8,0.75)' : 'rgba(146,72,14,0.55)';
-          [[32,36,16],[88,42,18],[56,84,20],[96,90,14],[30,92,12]].forEach(([x,y,r]) => {
+        for (let i = 0; i < 16; i++) ctx.fillRect((i * 37) % 108 + 10, (i * 53) % 108 + 10, 7, 4);
+        if (cookVal >= 35) {
+          ctx.fillStyle = cookVal >= 120 ? 'rgba(20,12,8,0.8)' : 'rgba(155,78,18,0.58)';
+          [[32,36,16],[88,42,18],[56,84,20],[96,90,14],[30,92,13]].forEach(([x,y,r]) => {
             ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
           });
         }
       } else if (type === 'radish') {
-        if (cookVal >= 45) {
-          ctx.fillStyle = cookVal >= 120 ? 'rgba(25,15,10,0.8)' : 'rgba(168,92,22,0.65)';
+        ctx.fillStyle = 'rgba(190,165,130,0.45)';
+        for (let i = 0; i < 20; i++) ctx.fillRect((i * 29) % 110 + 8, (i * 41) % 110 + 8, 9, 3);
+        if (cookVal >= 40) {
+          ctx.fillStyle = cookVal >= 120 ? 'rgba(25,15,10,0.82)' : 'rgba(176,96,24,0.68)';
           ctx.fillRect(10, 10, 108, 108);
-          ctx.strokeStyle = 'rgba(110,55,10,0.7)';
-          ctx.lineWidth = 6;
-          ctx.strokeRect(14, 14, 100, 100);
+          ctx.strokeStyle = 'rgba(118,58,10,0.75)'; ctx.lineWidth = 6; ctx.strokeRect(14, 14, 100, 100);
         }
       } else if (type === 'toast') {
-        ctx.strokeStyle = '#925420'; ctx.lineWidth = 10; ctx.strokeRect(4, 4, 120, 120);
+        ctx.fillStyle = 'rgba(180,140,95,0.22)';
+        for (let i = 0; i < 60; i++) {
+          ctx.beginPath(); ctx.arc((i * 23) % 100 + 14, (i * 37) % 100 + 14, 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+        if (cookVal >= 40) {
+          ctx.fillStyle = cookVal >= 120 ? 'rgba(25,15,10,0.78)' : 'rgba(145,78,20,0.55)';
+          for (let y = 22; y < 110; y += 26) ctx.fillRect(14, y, 100, 11);
+        }
+      } else if (type === 'ham') {
+        ctx.fillStyle = 'rgba(255,215,215,0.35)';
+        for (let i = 0; i < 14; i++) ctx.fillRect((i * 31) % 110 + 6, (i * 19) % 110 + 6, 16, 4);
         if (cookVal >= 45) {
-          ctx.fillStyle = cookVal >= 120 ? 'rgba(25,15,10,0.75)' : 'rgba(138,76,20,0.5)';
-          for (let y = 24; y < 110; y += 26) ctx.fillRect(14, y, 100, 10);
-        }
-      } else if (type === 'egg') {
-        if (cookVal >= 45) {
-          ctx.strokeStyle = cookVal >= 120 ? '#24160e' : '#b45309';
-          ctx.lineWidth = 14;
-          ctx.beginPath(); ctx.arc(64, 64, 56, 0, Math.PI * 2); ctx.stroke();
-        }
-        ctx.fillStyle = cookVal >= 120 ? '#3f2718' : '#f59e0b';
-        ctx.beginPath(); ctx.arc(64, 64, 24, 0, Math.PI * 2); ctx.fill();
-      } else if (type === 'ham' || type === 'bacon') {
-        if (type === 'bacon') {
-          ctx.fillStyle = '#fde6d8';
-          ctx.fillRect(0, 32, 128, 16); ctx.fillRect(0, 82, 128, 14);
-        }
-        if (cookVal >= 45) {
-          ctx.fillStyle = cookVal >= 120 ? 'rgba(20,10,8,0.8)' : 'rgba(105,32,18,0.55)';
-          for (let y = 18; y < 118; y += 28) ctx.fillRect(8, y, 112, 8);
-        }
-      } else if (type === 'noodle') {
-        ctx.strokeStyle = cookVal >= 120 ? '#1c120c' : '#9a5b1e';
-        ctx.lineWidth = 5;
-        for (let i = 0; i < 10; i++) {
-          ctx.beginPath(); ctx.arc(20 + (i * 19) % 90, 20 + (i * 29) % 90, 22, 0, Math.PI * 1.4); ctx.stroke();
+          ctx.fillStyle = cookVal >= 120 ? 'rgba(25,12,8,0.8)' : 'rgba(120,38,22,0.55)';
+          for (let y = 18; y < 116; y += 28) ctx.fillRect(8, y, 112, 8);
         }
       }
       return new THREE.CanvasTexture(c);
     }
 
     function initTextures() {
+      TEX.foodBump = makeFoodBumpTex();
+
       TEX.wallTile = makeCanvasTex(256, 256, (ctx, w, h) => {
         ctx.fillStyle = '#eef0f2'; ctx.fillRect(0, 0, w, h);
         const n = 4, s = w / n;
-        for (let y = 0; y < n; y++) {
-          for (let x = 0; x < n; x++) {
-            ctx.fillStyle = (x + y) % 2 === 0 ? '#ffffff' : '#f5f7f9';
-            ctx.fillRect(x * s + 2, y * s + 2, s - 4, s - 4);
-          }
+        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+          ctx.fillStyle = (x + y) % 2 === 0 ? '#ffffff' : '#f5f7f9';
+          ctx.fillRect(x * s + 2, y * s + 2, s - 4, s - 4);
         }
         ctx.strokeStyle = '#b4bbc2'; ctx.lineWidth = 3;
         for (let i = 0; i <= n; i++) {
@@ -1139,11 +1132,9 @@
       TEX.floorTile = makeCanvasTex(256, 256, (ctx, w, h) => {
         ctx.fillStyle = '#d3c8b9'; ctx.fillRect(0, 0, w, h);
         const n = 2, s = w / n;
-        for (let y = 0; y < n; y++) {
-          for (let x = 0; x < n; x++) {
-            ctx.fillStyle = (x + y) % 2 === 0 ? '#dfd6c9' : '#d8cebf';
-            ctx.fillRect(x * s + 2, y * s + 2, s - 4, s - 4);
-          }
+        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+          ctx.fillStyle = (x + y) % 2 === 0 ? '#dfd6c9' : '#d8cebf';
+          ctx.fillRect(x * s + 2, y * s + 2, s - 4, s - 4);
         }
         ctx.strokeStyle = '#9c9183'; ctx.lineWidth = 4;
         for (let i = 0; i <= n; i++) {
@@ -1154,17 +1145,13 @@
 
       TEX.griddle = makeCanvasTex(512, 512, (ctx, w, h) => {
         const g = ctx.createRadialGradient(w * 0.5, h * 0.5, 25, w * 0.5, h * 0.5, 320);
-        g.addColorStop(0, '#5a4230');
-        g.addColorStop(0.55, '#3e2e23');
-        g.addColorStop(1, '#221d1a');
+        g.addColorStop(0, '#5a4230'); g.addColorStop(0.55, '#3e2e23'); g.addColorStop(1, '#221d1a');
         ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-        for (let i = 0; i < 32; i++) {
+        for (let i = 0; i < 34; i++) {
           const rx = Math.random() * w, ry = Math.random() * h, rad = 16 + Math.random() * 45;
           const og = ctx.createRadialGradient(rx, ry, 2, rx, ry, rad);
-          og.addColorStop(0, 'rgba(205,168,125,0.16)');
-          og.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = og;
-          ctx.beginPath(); ctx.arc(rx, ry, rad, 0, Math.PI * 2); ctx.fill();
+          og.addColorStop(0, 'rgba(215,175,130,0.18)'); og.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = og; ctx.beginPath(); ctx.arc(rx, ry, rad, 0, Math.PI * 2); ctx.fill();
         }
       });
 
@@ -1172,8 +1159,7 @@
         ctx.fillStyle = '#1c1917'; ctx.fillRect(0, 0, w, h);
         drawRoundRect(ctx, 10, 10, w - 20, h - 20, 14);
         ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 8; ctx.stroke();
-        ctx.fillStyle = '#f5f5f4'; ctx.font = 'bold 78px sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#f5f5f4'; ctx.font = 'bold 78px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('休息中', w / 2, h * 0.44);
         ctx.fillStyle = '#fde047'; ctx.font = 'bold 26px sans-serif';
         ctx.fillText('點擊開始營業', w / 2, h * 0.8);
@@ -1183,8 +1169,7 @@
         ctx.fillStyle = '#991b1b'; ctx.fillRect(0, 0, w, h);
         drawRoundRect(ctx, 10, 10, w - 20, h - 20, 14);
         ctx.strokeStyle = '#fde047'; ctx.lineWidth = 8; ctx.stroke();
-        ctx.fillStyle = '#fef08a'; ctx.font = 'bold 78px sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#fef08a'; ctx.font = 'bold 78px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('營業中', w / 2, h * 0.44);
         ctx.fillStyle = '#ffffff'; ctx.font = 'bold 24px sans-serif';
         ctx.fillText('早安！巷口早餐店', w / 2, h * 0.8);
@@ -1193,13 +1178,11 @@
       TEX.menuBoard = makeCanvasTex(256, 320, (ctx, w, h) => {
         ctx.fillStyle = '#fffdf7'; ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = '#b91c1c'; ctx.fillRect(0, 0, w, 48);
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 26px sans-serif';
-        ctx.textAlign = 'center'; ctx.fillText('早安價目表', w / 2, 33);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('早安價目表', w / 2, 33);
         const rows = [['原味蛋餅','$35'],['起司蛋餅','$45'],['蘿蔔糕加蛋','$50'],['火腿蛋吐司','$45'],['鐵板麵加蛋','$60'],['大冰奶/紅茶','$25']];
         rows.forEach((r, i) => {
           const y = 82 + i * 38;
-          ctx.fillStyle = '#1c1917'; ctx.font = 'bold 18px sans-serif';
-          ctx.textAlign = 'left'; ctx.fillText(r[0], 14, y);
+          ctx.fillStyle = '#1c1917'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(r[0], 14, y);
           ctx.fillStyle = '#b91c1c'; ctx.textAlign = 'right'; ctx.fillText(r[1], w - 14, y);
           ctx.fillStyle = '#e7e5e4'; ctx.fillRect(12, y + 10, w - 24, 2);
         });
@@ -1209,8 +1192,7 @@
         ctx.fillStyle = '#d4a36a'; ctx.fillRect(0, 0, w, h);
         ctx.strokeStyle = '#b07d46'; ctx.lineWidth = 8; ctx.strokeRect(8, 8, w - 16, h - 16);
         ctx.strokeStyle = '#c62828'; ctx.lineWidth = 6; ctx.strokeRect(56, 84, 144, 88);
-        ctx.fillStyle = '#c62828'; ctx.font = 'bold 54px sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#c62828'; ctx.font = 'bold 54px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('外帶', w / 2, h / 2 + 2);
       });
 
@@ -1218,27 +1200,22 @@
         ctx.fillStyle = '#689f38'; ctx.fillRect(0, 0, w, h);
         ctx.strokeStyle = '#aed581'; ctx.lineWidth = 10;
         ctx.beginPath(); ctx.arc(w / 2, h / 2, 114, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(92, 60, 72, 12); ctx.fillRect(102, 76, 52, 62);
-        ctx.font = 'bold 48px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('垃圾', w / 2, 204);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(92, 60, 72, 12); ctx.fillRect(102, 76, 52, 62);
+        ctx.font = 'bold 48px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('垃圾', w / 2, 204);
       });
 
       TEX.calendar = makeCanvasTex(128, 160, (ctx, w, h) => {
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = '#c62828'; ctx.fillRect(0, 0, w, 38);
-        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 18px sans-serif';
-        ctx.textAlign = 'center'; ctx.fillText('十二月', w / 2, 25);
-        ctx.fillStyle = '#b91c1c'; ctx.font = 'bold 66px sans-serif';
-        ctx.fillText('26', w / 2, 118);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('十二月', w / 2, 25);
+        ctx.fillStyle = '#b91c1c'; ctx.font = 'bold 66px sans-serif'; ctx.fillText('26', w / 2, 118);
       });
 
       TEX.paperCup = makeCanvasTex(256, 128, (ctx, w, h) => {
         ctx.fillStyle = '#fff9f0'; ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = '#dc2626'; ctx.fillRect(0, 12, w, 14);
         ctx.fillStyle = '#f59e0b'; ctx.fillRect(0, 96, w, 12);
-        ctx.fillStyle = '#991b1b'; ctx.font = 'bold 28px sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#991b1b'; ctx.font = 'bold 28px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('早安・外帶', w / 2, 60);
       });
 
@@ -1246,16 +1223,14 @@
         ctx.fillStyle = '#fef3c7'; ctx.fillRect(0, 0, w, h);
         ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 6;
         ctx.beginPath(); ctx.arc(64, 64, 52, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = '#b91c1c'; ctx.font = 'bold 26px sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#b91c1c'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('早安!', 64, 64);
       });
 
       SAUCES.forEach(s => {
         TEX['sauce_' + s.id] = makeCanvasTex(256, 128, (ctx, w, h) => {
           ctx.fillStyle = '#fffaf0'; ctx.fillRect(0, 0, w, h);
-          ctx.fillStyle = s.color; ctx.font = 'bold 46px sans-serif';
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = s.color; ctx.font = 'bold 46px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(s.name, w / 2, h / 2);
         });
       });
@@ -1264,61 +1239,268 @@
         TEX['drink_' + d.id] = makeCanvasTex(256, 128, (ctx, w, h) => {
           ctx.fillStyle = '#fffdf7'; ctx.fillRect(0, 0, w, h);
           ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 8; ctx.strokeRect(4, 4, w - 8, h - 8);
-          ctx.fillStyle = '#1c1917'; ctx.font = 'bold 40px sans-serif';
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#1c1917'; ctx.font = 'bold 40px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(d.name, w / 2, h / 2);
         });
       });
     }
 
     // =========================================================================
-    // 6. THREE.JS WORLD (3 CONTINUOUS ZONES ALONG X-AXIS: -14, 0, +14)
+    // 6. VOLUMETRIC 3D FOOD BUILDER (SINGLE + FUSED COMPOSITE DISHES!)
+    // =========================================================================
+    function createVolumetricSingleFood(type, sideA, sideB) {
+      const g = new THREE.Group();
+      const topTex = makeFoodFaceTexture(type, sideA);
+      const botTex = makeFoodFaceTexture(type, sideB);
+      const avg = (sideA + sideB) * 0.5;
+      const bump = TEX.foodBump;
+      const topMat = new THREE.MeshStandardMaterial({ map: topTex, bumpMap: bump, bumpScale: 0.015, roughness: 0.48 });
+      const botMat = new THREE.MeshStandardMaterial({ map: botTex, bumpMap: bump, bumpScale: 0.015, roughness: 0.48 });
+
+      if (type === 'crepe') {
+        // Handmade thick crepe with slightly wavy rim
+        const sideMat = new THREE.MeshStandardMaterial({ color: '#ead8a2', roughness: 0.55 });
+        const main = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.44, 0.08, 22), [sideMat, topMat, botMat]);
+        main.castShadow = true; g.add(main);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.41, 0.032, 8, 22), sideMat);
+        rim.rotation.x = Math.PI / 2; g.add(rim);
+      } else if (type === 'egg') {
+        // Volumetric irregular wavy egg white + tall glossy yolk dome
+        const laceCol = avg >= 120 ? '#2b180e' : (avg >= 55 ? '#c67d22' : '#fffdf5');
+        const whiteMat = new THREE.MeshStandardMaterial({ color: '#fffef8', bumpMap: bump, bumpScale: 0.01, roughness: 0.35 });
+        const laceMat = new THREE.MeshStandardMaterial({ color: laceCol, roughness: 0.55 });
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.06, 18), [laceMat, whiteMat, whiteMat]);
+        base.castShadow = true; g.add(base);
+        // Irregular bumpy lobes
+        [[0.22,0.14,0.18],[-0.2,0.16,0.16],[0.15,-0.22,0.17],[-0.22,-0.15,0.19]].forEach(([x,z,r]) => {
+          const lobe = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.05, 0.055, 12), [laceMat, whiteMat, whiteMat]);
+          lobe.position.set(x, 0, z); g.add(lobe);
+        });
+        // Tall glossy dome yolk
+        const yolk = new THREE.Mesh(
+          new THREE.SphereGeometry(0.16, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.6),
+          new THREE.MeshStandardMaterial({ color: avg >= 125 ? '#4e2f16' : '#f59e0b', roughness: 0.14, metalness: 0.05 })
+        );
+        yolk.position.y = 0.015; yolk.scale.set(1, 0.85, 1); g.add(yolk);
+      } else if (type === 'cheese') {
+        // Thick cheddar slice with glossy melt look when heated
+        const melt = Math.min(1, avg / 70);
+        const cMat = new THREE.MeshStandardMaterial({
+          color: avg >= 125 ? '#4a2c0f' : '#ffb703',
+          roughness: 0.35 - melt * 0.2,
+          metalness: 0.06,
+        });
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.065 - melt * 0.02, 0.56), cMat);
+        slab.castShadow = true; g.add(slab);
+      } else if (type === 'ham') {
+        const sideMat = new THREE.MeshStandardMaterial({ color: '#e57373', roughness: 0.4 });
+        const slab = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.075, 16), [sideMat, topMat, botMat]);
+        slab.scale.set(1.1, 1, 0.92); slab.castShadow = true; g.add(slab);
+      } else if (type === 'bacon') {
+        // Two wavy 3D curled bacon strips with red meat & fat streaks
+        const meatCol = avg >= 125 ? '#26120c' : (avg >= 55 ? '#8c2d19' : '#c84b4b');
+        const fatCol  = avg >= 125 ? '#3d281a' : '#fde8d7';
+        const mMat = new THREE.MeshStandardMaterial({ color: meatCol, roughness: 0.28 });
+        const fMat = new THREE.MeshStandardMaterial({ color: fatCol, roughness: 0.22 });
+        [-0.14, 0.14].forEach(zOff => {
+          for (let i = 0; i < 5; i++) {
+            const seg = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.055, 0.18), mMat);
+            seg.position.set(-0.28 + i * 0.14, Math.sin(i * 1.4) * 0.025, zOff);
+            seg.rotation.z = Math.cos(i * 1.4) * 0.18;
+            seg.castShadow = true; g.add(seg);
+            const fat = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.06, 0.045), fMat);
+            fat.position.set(-0.28 + i * 0.14, Math.sin(i * 1.4) * 0.025, zOff + 0.02);
+            fat.rotation.z = Math.cos(i * 1.4) * 0.18; g.add(fat);
+          }
+        });
+      } else if (type === 'radish') {
+        // Two thick beveled rectangular radish cakes!
+        const sideMat = new THREE.MeshStandardMaterial({ color: '#efe9dc', bumpMap: bump, bumpScale: 0.015, roughness: 0.55 });
+        [-0.22, 0.22].forEach(xOff => {
+          const cake = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.18, 0.52), [sideMat, sideMat, topMat, botMat, sideMat, sideMat]);
+          cake.position.set(xOff, 0.05, 0); cake.castShadow = true; g.add(cake);
+        });
+      } else if (type === 'toast') {
+        // Thick-cut toast with distinct dark crust + porous crumb
+        const crustMat = new THREE.MeshStandardMaterial({ color: '#8d5223', roughness: 0.7 });
+        const crumb = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.14, 0.54), [crustMat, crustMat, topMat, botMat, crustMat, crustMat]);
+        crumb.position.y = 0.04; crumb.castShadow = true; g.add(crumb);
+      } else if (type === 'noodle') {
+        // Volumetric mound of interwoven 3D curved noodle tubes + scallions + corn
+        const nCol = avg >= 125 ? '#26180f' : (avg >= 55 ? '#b87624' : '#e9c46a');
+        const nMat = new THREE.MeshStandardMaterial({ color: nCol, roughness: 0.3 });
+        for (let i = 0; i < 11; i++) {
+          const ang = (i / 11) * Math.PI * 2;
+          const arc = new THREE.Mesh(new THREE.TorusGeometry(0.18 + (i % 3) * 0.06, 0.032, 7, 14, Math.PI * 1.3), nMat);
+          arc.position.set(Math.cos(ang) * 0.12, 0.05 + (i % 3) * 0.04, Math.sin(ang) * 0.12);
+          arc.rotation.set(Math.PI / 2 + (i % 2 ? 0.35 : -0.35), ang, i * 0.4);
+          arc.castShadow = true; g.add(arc);
+        }
+        // Scallions & corn kernels
+        const scMat = new THREE.MeshStandardMaterial({ color: '#16a34a' });
+        const coMat = new THREE.MeshStandardMaterial({ color: '#facc15' });
+        for (let i = 0; i < 6; i++) {
+          const dot = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.03, 0.05), i % 2 ? scMat : coMat);
+          dot.position.set((i - 2.5) * 0.1, 0.17, ((i * 7) % 3 - 1) * 0.12);
+          g.add(dot);
+        }
+      }
+      return { group: g, topMat, botMat };
+    }
+
+    // FUSED COMPOSITE 3D DISH BUILDER (Rolled Danbing, Layered Sandwich, Radish+Egg, Noodle+Egg!)
+    function createVolumetricFood(components, sideA, sideB) {
+      if (components.length <= 1) {
+        return createVolumetricSingleFood(components[0] || 'crepe', sideA, sideB);
+      }
+      const g = new THREE.Group();
+      const avg = (sideA + sideB) * 0.5;
+      const topTex = makeFoodFaceTexture(components[0], sideA);
+      const botTex = makeFoodFaceTexture(components[0], sideB);
+      const topMat = new THREE.MeshStandardMaterial({ map: topTex, bumpMap: TEX.foodBump, bumpScale: 0.015, roughness: 0.45 });
+      const botMat = new THREE.MeshStandardMaterial({ map: botTex, bumpMap: TEX.foodBump, bumpScale: 0.015, roughness: 0.45 });
+
+      // 1. ROLLED & SLICED TAIWANESE EGG CREPE (蛋餅卷!)
+      if (components.includes('crepe')) {
+        const hasEgg = components.includes('egg');
+        const hasCheese = components.includes('cheese');
+        const hasHam = components.includes('ham');
+        const hasBacon = components.includes('bacon');
+
+        const skinMat = new THREE.MeshStandardMaterial({ map: topTex, bumpMap: TEX.foodBump, bumpScale: 0.018, roughness: 0.46 });
+        const eggLayerMat = new THREE.MeshStandardMaterial({ color: '#facc15', roughness: 0.4 });
+        const fillCol = hasCheese ? '#fb923c' : (hasHam ? '#f48fb1' : (hasBacon ? '#a53222' : '#fef08a'));
+        const fillMat = new THREE.MeshStandardMaterial({ color: fillCol, roughness: 0.25 });
+
+        // 4 plump angled Danbing roll segments
+        for (let i = 0; i < 4; i++) {
+          const seg = new THREE.Group();
+          seg.position.set(-0.27 + i * 0.18, 0.11, (i % 2 ? 0.03 : -0.03));
+          seg.rotation.y = 0.18;
+          // Outer crepe cylinder
+          const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.15, 16), skinMat);
+          roll.rotation.z = Math.PI / 2; roll.scale.set(1, 1, 1.35); roll.castShadow = true; seg.add(roll);
+          // Visible inner cross-section (egg + cheese/ham/bacon!)
+          if (hasEgg) {
+            const innerEgg = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.156, 14), eggLayerMat);
+            innerEgg.rotation.z = Math.PI / 2; innerEgg.scale.set(1, 1, 1.32); seg.add(innerEgg);
+          }
+          if (hasCheese || hasHam || hasBacon) {
+            const innerFill = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.162, 12), fillMat);
+            innerFill.rotation.z = Math.PI / 2; innerFill.scale.set(1, 1, 1.28); seg.add(innerFill);
+          }
+          g.add(seg);
+        }
+        // Melting cheese ooze on top if cheese_pie
+        if (hasCheese) {
+          const ooze = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.04, 0.22), new THREE.MeshStandardMaterial({ color: '#ff9f1c', roughness: 0.18 }));
+          ooze.position.set(0, 0.21, 0); g.add(ooze);
+        }
+      }
+      // 2. MULTI-LAYERED THICK TOAST SANDWICH (厚吐司三明治!)
+      else if (components.includes('toast')) {
+        const bToast = createVolumetricSingleFood('toast', sideA, sideB).group;
+        bToast.scale.set(1, 0.72, 1); bToast.position.y = 0; g.add(bToast);
+        let yCur = 0.09;
+        if (components.includes('ham')) {
+          const h = createVolumetricSingleFood('ham', 75, 75).group;
+          h.position.y = yCur; g.add(h); yCur += 0.05;
+        }
+        if (components.includes('bacon')) {
+          const b = createVolumetricSingleFood('bacon', 75, 75).group;
+          b.position.y = yCur; g.add(b); yCur += 0.05;
+        }
+        if (components.includes('egg')) {
+          const e = createVolumetricSingleFood('egg', 75, 75).group;
+          e.scale.setScalar(0.82); e.position.y = yCur; g.add(e); yCur += 0.06;
+        }
+        if (components.includes('cheese')) {
+          const c = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.045, 0.58), new THREE.MeshStandardMaterial({ color: '#ffb703', roughness: 0.2 }));
+          c.position.y = yCur; c.rotation.y = 0.22; g.add(c); yCur += 0.04;
+        }
+        const tToast = createVolumetricSingleFood('toast', sideA, sideB).group;
+        tToast.scale.set(1, 0.72, 1); tToast.position.y = yCur + 0.02; g.add(tToast);
+      }
+      // 3. RADISH CAKE + EGG (蘿蔔糕加蛋)
+      else if (components.includes('radish')) {
+        const rad = createVolumetricSingleFood('radish', sideA, sideB).group;
+        g.add(rad);
+        if (components.includes('egg')) {
+          const egg = createVolumetricSingleFood('egg', 75, 75).group;
+          egg.scale.setScalar(0.85); egg.position.set(0.06, 0.16, 0.04); g.add(egg);
+        }
+      }
+      // 4. TEPPANYAKI NOODLES + EGG (鐵板麵加蛋)
+      else if (components.includes('noodle')) {
+        const nd = createVolumetricSingleFood('noodle', sideA, sideB).group;
+        g.add(nd);
+        if (components.includes('egg')) {
+          const egg = createVolumetricSingleFood('egg', 75, 75).group;
+          egg.scale.setScalar(0.85); egg.position.set(0, 0.19, 0); g.add(egg);
+        }
+      } else {
+        // Generic stacked fallback
+        components.forEach((cid, idx) => {
+          const part = createVolumetricSingleFood(cid, sideA, sideB).group;
+          part.position.y = idx * 0.07; g.add(part);
+        });
+      }
+
+      return { group: g, topMat, botMat };
+    }
+
+    // 3D GLOSSY ZIGZAG SAUCE RIBBON (Builds smoothly as sauce progress goes 0 -> 1!)
+    function createSauceRibbon3D(sauceId, progress) {
+      const sObj = SAUCES.find(s => s.id === sauceId) || SAUCES[0];
+      const g = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({
+        color: sObj.color,
+        emissive: sObj.gloss,
+        emissiveIntensity: 0.15,
+        roughness: 0.12,
+        metalness: 0.1,
+      });
+      const count = Math.max(2, Math.floor(progress * 14));
+      for (let i = 0; i < count; i++) {
+        const t = i / 13;
+        const x = -0.28 + t * 0.56;
+        const z = Math.sin(t * Math.PI * 5) * 0.18;
+        const drop = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), mat);
+        drop.scale.set(1.2, 0.55, 1.2);
+        drop.position.set(x, 0.24, z);
+        g.add(drop);
+      }
+      return g;
+    }
+
+    // =========================================================================
+    // 7. THREE.JS WORLD & 3 ZONES
     // =========================================================================
     let renderer, scene, camera, raycaster, pointer, dragPlane;
-    let signMesh, dropRingMesh, customerHighlightRing;
+    let signMesh, dropRingMesh, customerHighlightRing, fusionHighlightRing;
 
-    // Kitchen refs
     let binMeshes = [], sauceMeshes = [];
     let spatulaMesh, spatulaHome, spatulaCarrySlot;
     let plateStackMesh, boxStackMesh, kitchenTrashMesh;
-    let assemblySlots = []; // 2 slots: { pos, dish: null | { mode, mesh, items, sauce, foodGroup, dishName, icon } }
-    let griddleItems = [];  // { id, mesh, baseType, sideA, sideB, downSide, burnt, flipCooldown, flipAnim, startRotX, targetRotX, topMat, botMat }
+    let assemblySlots = [];
+    let griddleItems = [];
     let steamParticles = [];
+    let sauceDrops = [];
 
-    // Drinks Bar refs (Zone 2, x = +14)
-    let drinkCupStacks = [];
-    let drinkFillSpots = []; // 4 spots: { drinkId, pos, cup: null | {...}, streamMesh }
-    let sealerSpot = null;   // { pos, pressHead, ledMesh, cup: null, timer: 0 }
-    let drinkTrashMesh;
-
-    // Seating Area refs (Zone 0, x = -14)
-    let diningGridHelper;
-    let diningFurnitureMeshes = [];
-    let diningSeats = []; // { uid, tableNum, seatPos, tablePos, occupiedBy: null }
-    let selectedFurniture = null;
-
-    // Orders & Customers
-    let orders = []; // Sorted chronologically by seq!
-
-    // Interaction state
+    let drinkCupStacks = [], drinkFillSpots = [], sealerSpot = null, drinkTrashMesh;
+    let diningGridHelper, diningFurnitureMeshes = [], diningSeats = [], selectedFurniture = null;
+    let orders = [];
     let dragState = null;
     let swipeState = null;
 
-    // Dynamic Portrait-First Camera Fit (Guarantees full x=[-4.6..+4.6] inside portrait width!)
     function updateCameraForPortrait() {
       if (!camera) return;
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      const aspect = w / h;
-      const targetHalfWidth = 4.65;
+      const w = window.innerWidth, h = window.innerHeight, aspect = w / h;
       const vFovDeg = aspect < 0.85 ? 52 : 44;
-      camera.fov = vFovDeg;
-      camera.aspect = aspect;
+      camera.fov = vFovDeg; camera.aspect = aspect;
       const vFovRad = THREE.MathUtils.degToRad(vFovDeg);
       const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * aspect);
-      // Distance needed so targetHalfWidth fits cleanly
-      const distNeeded = targetHalfWidth / Math.tan(hFovRad / 2);
-      const clampedDist = Math.max(7.2, Math.min(13.8, distNeeded));
+      const clampedDist = Math.max(7.2, Math.min(13.8, 4.65 / Math.tan(hFovRad / 2)));
       camera.userData.camY = clampedDist * 0.72;
       camera.userData.camZ = clampedDist * 0.68;
       camera.userData.lookZ = 0.25;
@@ -1327,66 +1509,23 @@
       camera.updateProjectionMatrix();
     }
 
-    // =========================================================================
-    // 7. BUILD ZONE 1 (x = 0): KITCHEN GRIDDLE STATION
-    // =========================================================================
-    function createGriddleFoodMesh(type, sideA, sideB) {
-      const g = new THREE.Group();
-      const topTex = makeFoodFaceTexture(type, sideA);
-      const botTex = makeFoodFaceTexture(type, sideB);
-      const ing = INGREDIENTS.find(i => i.id === type) || INGREDIENTS[0];
-      const sideMat = new THREE.MeshStandardMaterial({ color: ing.color, roughness: 0.6 });
-      const topMat = new THREE.MeshStandardMaterial({ map: topTex, roughness: 0.5 });
-      const botMat = new THREE.MeshStandardMaterial({ map: botTex, roughness: 0.5 });
-
-      let mesh;
-      if (type === 'crepe' || type === 'egg' || type === 'noodle') {
-        const rad = type === 'crepe' ? 0.42 : 0.36;
-        const h = type === 'noodle' ? 0.14 : 0.06;
-        mesh = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, h, 20), [sideMat, topMat, botMat]);
-      } else {
-        const w = type === 'bacon' ? 0.68 : 0.56;
-        const d = type === 'bacon' ? 0.36 : 0.52;
-        const h = type === 'radish' || type === 'toast' ? 0.11 : 0.055;
-        mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [sideMat, sideMat, topMat, botMat, sideMat, sideMat]);
-      }
-      mesh.castShadow = true;
-      g.add(mesh);
-      return { group: g, topMat, botMat };
-    }
-
-    function refreshFoodTextures(item) {
-      const newTop = makeFoodFaceTexture(item.baseType, item.sideA);
-      const newBot = makeFoodFaceTexture(item.baseType, item.sideB);
-      if (item.topMat.map) item.topMat.map.dispose();
-      if (item.botMat.map) item.botMat.map.dispose();
-      item.topMat.map = newTop; item.topMat.needsUpdate = true;
-      item.botMat.map = newBot; item.botMat.needsUpdate = true;
-    }
-
     function buildKitchenZone() {
       const root = new THREE.Group();
       root.position.set(ZONE_X[1], 0, 0);
       scene.add(root);
 
-      // Back wall
       const wall = new THREE.Mesh(new THREE.PlaneGeometry(13.8, 7.5), new THREE.MeshStandardMaterial({ map: TEX.wallTile, roughness: 0.3 }));
-      wall.position.set(0, 2.2, -3.5);
-      root.add(wall);
+      wall.position.set(0, 2.2, -3.5); root.add(wall);
 
-      // Red-and-yellow awning
       const awning = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.45, 0.8), new THREE.MeshStandardMaterial({ color: '#b91c1c', roughness: 0.4 }));
       awning.position.set(0, 4.1, -3.1);
       const trim = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.12, 0.84), new THREE.MeshStandardMaterial({ color: '#facc15' }));
       trim.position.set(0, 3.85, -3.1);
       root.add(awning, trim);
 
-      // Front Counter Shelf (for Takeout Customers)
       const frontCounter = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.18, 1.1), new THREE.MeshStandardMaterial({ color: '#9ca3af', metalness: 0.4, roughness: 0.35 }));
-      frontCounter.position.set(0, 2.25, -2.75);
-      root.add(frontCounter);
+      frontCounter.position.set(0, 2.25, -2.75); root.add(frontCounter);
 
-      // Unobstructed Clickable Signboard
       signMesh = new THREE.Mesh(
         new THREE.BoxGeometry(2.3, 0.88, 0.1),
         new THREE.MeshStandardMaterial({ map: shopOpen ? TEX.signOpen : TEX.signClosed, roughness: 0.35 })
@@ -1395,18 +1534,13 @@
       signMesh.userData = { interact: 'sign' };
       root.add(signMesh);
 
-      // Menu Board on right wall
       const menu = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.3, 0.06), new THREE.MeshStandardMaterial({ map: TEX.menuBoard, roughness: 0.4 }));
-      menu.position.set(3.2, 3.25, -3.35);
-      root.add(menu);
+      menu.position.set(3.2, 3.25, -3.35); root.add(menu);
 
-      // Main Dark Kitchen Worktable
       const worktable = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.9, 6.2), new THREE.MeshStandardMaterial({ color: '#27292c', roughness: 0.55, metalness: 0.2 }));
-      worktable.position.set(0, 0.42, 0.4);
-      worktable.receiveShadow = true;
-      root.add(worktable);
+      worktable.position.set(0, 0.42, 0.4); worktable.receiveShadow = true; root.add(worktable);
 
-      // --- SHELF ROW (z = -1.65): Plates, Takeout Boxes, 2 Assembly Slots, 3 Sauces ---
+      // Plates & Takeout Boxes
       plateStackMesh = new THREE.Group();
       plateStackMesh.position.set(-3.6, 0.9, -1.65);
       for (let i = 0; i < 4; i++) {
@@ -1425,11 +1559,11 @@
       boxStackMesh.userData = { interact: 'box_stack' };
       root.add(boxStackMesh);
 
-      // 2 Assembly Slots
+      // 2 Assembly Counter Slots
       assemblySlots = [];
       [-0.85, 0.65].forEach((sx, idx) => {
         const pos = new THREE.Vector3(sx, 0.94, -1.65);
-        const mat = new THREE.Mesh(new THREE.PlaneGeometry(1.18, 0.92), new THREE.MeshStandardMaterial({ color: '#3f444a', roughness: 0.8 }));
+        const mat = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 0.96), new THREE.MeshStandardMaterial({ color: '#3f444a', roughness: 0.8 }));
         mat.rotation.x = -Math.PI / 2; mat.position.set(sx, 0.88, -1.65);
         root.add(mat);
         assemblySlots.push({ idx, pos, dish: null });
@@ -1447,7 +1581,7 @@
         label.position.y = 0.32; g.add(label);
         const nozzle = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.24, 14), new THREE.MeshStandardMaterial({ color: s.cap, roughness: 0.3 }));
         nozzle.position.y = 0.72; g.add(nozzle);
-        const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.95, 10), new THREE.MeshBasicMaterial({ visible: false }));
+        const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.98, 10), new THREE.MeshBasicMaterial({ visible: false }));
         hit.position.y = 0.45;
         hit.userData = { interact: 'sauce', sauceId: s.id, parentGroup: g, home };
         g.add(hit);
@@ -1455,23 +1589,19 @@
         sauceMeshes.push(hit);
       });
 
-      // --- 2 ROWS × 4 COLUMNS STAINLESS STEEL INGREDIENT BINS (Fit 100% in Portrait!) ---
+      // 2x4 Stainless Steel Ingredient Bins
       binMeshes = [];
       const colXs = [-2.85, -0.95, 0.95, 2.85];
       const rowZs = [-0.62, 0.28];
       INGREDIENTS.forEach(ing => {
-        const x = colXs[ing.col];
-        const z = rowZs[ing.row];
-        const g = new THREE.Group();
-        g.position.set(x, 0.92, z);
+        const x = colXs[ing.col], z = rowZs[ing.row];
+        const g = new THREE.Group(); g.position.set(x, 0.92, z);
         const tray = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.22, 0.78), new THREE.MeshStandardMaterial({ color: '#aeb5bc', metalness: 0.7, roughness: 0.3 }));
         tray.castShadow = true; g.add(tray);
         const inner = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.16, 0.66), new THREE.MeshStandardMaterial({ color: '#3b3d40', roughness: 0.7 }));
         inner.position.y = 0.05; g.add(inner);
-
-        const sample = createGriddleFoodMesh(ing.id, 0, 0).group;
-        sample.scale.setScalar(0.85); sample.position.y = 0.14; g.add(sample);
-
+        const sample = createVolumetricSingleFood(ing.id, 0, 0).group;
+        sample.scale.setScalar(0.8); sample.position.y = 0.13; g.add(sample);
         const hit = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.48, 0.84), new THREE.MeshBasicMaterial({ visible: false }));
         hit.position.y = 0.12;
         hit.userData = { interact: 'bin', ingId: ing.id, worldPos: new THREE.Vector3(x, 1.05, z) };
@@ -1480,10 +1610,10 @@
         binMeshes.push(hit);
       });
 
-      // --- LARGE SEASONED IRON GRIDDLE (z = 2.05) ---
+      // Seasoned Iron Griddle
       const griddleGroup = new THREE.Group();
       griddleGroup.position.set(-0.75, 0.9, 2.05);
-      const plate = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.1, 2.25), new THREE.MeshStandardMaterial({ map: TEX.griddle, roughness: 0.34, metalness: 0.55 }));
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.1, 2.25), new THREE.MeshStandardMaterial({ map: TEX.griddle, roughness: 0.32, metalness: 0.55 }));
       plate.receiveShadow = true; griddleGroup.add(plate);
       const railMat = new THREE.MeshStandardMaterial({ color: '#cfd4d9', metalness: 0.8, roughness: 0.25 });
       const lRail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.3, 2.35), railMat); lRail.position.set(-3.02, 0.14, 0);
@@ -1492,7 +1622,7 @@
       griddleGroup.add(lRail, rRail, bRail);
       root.add(griddleGroup);
 
-      // --- WOODEN-HANDLE IRON SPATULA ---
+      // Wooden-Handle Spatula
       spatulaHome = new THREE.Vector3(1.55, 0.99, 2.45);
       spatulaMesh = new THREE.Group();
       spatulaMesh.position.copy(spatulaHome);
@@ -1504,51 +1634,38 @@
       handle.rotation.x = Math.PI / 2; handle.position.set(0, 0.08, 0.56); handle.castShadow = true;
       spatulaCarrySlot = new THREE.Group();
       spatulaCarrySlot.position.set(0, 0.07, -0.26);
-      const spHit = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.45, 1.35), new THREE.MeshBasicMaterial({ visible: false }));
+      const spHit = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.5, 1.4), new THREE.MeshBasicMaterial({ visible: false }));
       spHit.position.set(0, 0.12, 0.12);
       spHit.userData = { interact: 'spatula', parentGroup: spatulaMesh };
       spatulaMesh.add(blade, neck, handle, spatulaCarrySlot, spHit);
       root.add(spatulaMesh);
 
-      // --- BOTTOM-RIGHT GREEN TRASH BIN (Inside portrait frame!) ---
+      // Green Trash Bin
       kitchenTrashMesh = new THREE.Group();
       kitchenTrashMesh.position.set(3.25, 0.52, 2.25);
       const binBody = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.54, 1.04, 22), new THREE.MeshStandardMaterial({ color: '#43a047', roughness: 0.45 }));
-      binBody.castShadow = true; kitchenTrashMesh.add(binBody);
       const binLid = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.08, 22), new THREE.MeshStandardMaterial({ map: TEX.trashLid, roughness: 0.35 }));
       binLid.position.y = 0.54; binLid.rotation.y = -Math.PI / 2;
-      kitchenTrashMesh.add(binLid);
+      kitchenTrashMesh.add(binBody, binLid);
       root.add(kitchenTrashMesh);
     }
 
-    // =========================================================================
-    // 8. BUILD ZONE 2 (x = +14): DRINKS BAR STATION (2 CUP TYPES + SEALER)
-    // =========================================================================
     function createDrinkCup3D(mode, drinkId, fillRatio, sealed) {
       const g = new THREE.Group();
       const isDine = mode === 'dinein';
       const cupMat = isDine
         ? new THREE.MeshStandardMaterial({ color: '#a7f3d0', roughness: 0.25, transparent: true, opacity: 0.85 })
         : new THREE.MeshStandardMaterial({ map: TEX.paperCup, roughness: 0.55 });
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.17, 0.58, 18, 1, false), cupMat);
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.17, 0.58, 18), cupMat);
       body.position.y = 0.29; body.castShadow = true; g.add(body);
-
       if (drinkId && fillRatio > 0.02) {
         const dr = DRINKS.find(d => d.id === drinkId);
         const h = 0.5 * Math.min(1, fillRatio);
-        const liq = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.21, 0.16, h, 16),
-          new THREE.MeshStandardMaterial({ color: dr ? dr.color : '#8b5a2b', roughness: 0.2 })
-        );
-        liq.position.y = 0.06 + h / 2;
-        g.add(liq);
+        const liq = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.16, h, 16), new THREE.MeshStandardMaterial({ color: dr ? dr.color : '#8b5a2b', roughness: 0.2 }));
+        liq.position.y = 0.06 + h / 2; g.add(liq);
       }
-
       if (sealed) {
-        const lid = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.25, 0.25, 0.02, 18),
-          new THREE.MeshStandardMaterial({ map: TEX.sealerFilm, roughness: 0.2 })
-        );
+        const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.02, 18), new THREE.MeshStandardMaterial({ map: TEX.sealerFilm, roughness: 0.2 }));
         lid.position.y = 0.59; g.add(lid);
       }
       return g;
@@ -1560,112 +1677,62 @@
       scene.add(root);
 
       const wall = new THREE.Mesh(new THREE.PlaneGeometry(13.8, 7.5), new THREE.MeshStandardMaterial({ map: TEX.wallTile, roughness: 0.3 }));
-      wall.position.set(0, 2.2, -3.5);
-      root.add(wall);
-
+      wall.position.set(0, 2.2, -3.5); root.add(wall);
       const counter = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.9, 6.2), new THREE.MeshStandardMaterial({ color: '#33383d', roughness: 0.45, metalness: 0.35 }));
-      counter.position.set(0, 0.42, 0.4);
-      counter.receiveShadow = true;
-      root.add(counter);
+      counter.position.set(0, 0.42, 0.4); counter.receiveShadow = true; root.add(counter);
 
-      // 4 Stainless Steel Thermal Tea Dispensers + Drip Tray Spots
       drinkFillSpots = [];
-      const dispXs = [-2.85, -0.95, 0.95, 2.85];
-      DRINKS.forEach((dr, i) => {
-        const x = dispXs[i];
-        // Dispenser Barrel
+      [-2.85, -0.95, 0.95, 2.85].forEach((x, i) => {
+        const dr = DRINKS[i];
         const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 1.55, 20), new THREE.MeshStandardMaterial({ color: '#d1d5db', metalness: 0.78, roughness: 0.22 }));
         barrel.position.set(x, 1.85, -1.55); barrel.castShadow = true; root.add(barrel);
-        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.14, 20), new THREE.MeshStandardMaterial({ color: '#1f2937', roughness: 0.5 }));
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.14, 20), new THREE.MeshStandardMaterial({ color: '#1f2937' }));
         cap.position.set(x, 2.66, -1.55); root.add(cap);
-        const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.46), new THREE.MeshStandardMaterial({ map: TEX['drink_' + dr.id], roughness: 0.4 }));
+        const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.46), new THREE.MeshStandardMaterial({ map: TEX['drink_' + dr.id] }));
         lbl.position.set(x, 2.05, -0.98); root.add(lbl);
-        // Red Spigot
         const spigot = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 0.28), new THREE.MeshStandardMaterial({ color: '#dc2626' }));
         spigot.position.set(x, 1.48, -0.92); root.add(spigot);
-        // Drip Tray Spot
         const tray = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.08, 0.82), new THREE.MeshStandardMaterial({ color: '#4b5563', metalness: 0.6 }));
         tray.position.set(x, 0.9, -0.65); root.add(tray);
-
-        // Pouring Liquid Stream (hidden when idle)
         const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.58, 8), new THREE.MeshStandardMaterial({ color: dr.color, roughness: 0.15 }));
         stream.position.set(x, 1.22, -0.78); stream.visible = false; root.add(stream);
-
-        drinkFillSpots.push({
-          drinkId: dr.id,
-          worldPos: new THREE.Vector3(ZONE_X[2] + x, 0.94, -0.65),
-          streamMesh: stream,
-          cup: null,
-        });
+        drinkFillSpots.push({ drinkId: dr.id, worldPos: new THREE.Vector3(ZONE_X[2] + x, 0.94, -0.65), streamMesh: stream, cup: null });
       });
 
-      // TWO DISTINCT CUP STACKS (Left-Bottom: 內用杯, Mid-Bottom: 外帶杯)
       drinkCupStacks = [];
-      const stacks = [
-        { mode: 'dinein',  label: '內用杯', x: -2.6, z: 1.55 },
-        { mode: 'takeout', label: '外帶杯', x: -0.7, z: 1.55 },
-      ];
-      stacks.forEach(st => {
-        const g = new THREE.Group();
-        g.position.set(st.x, 0.9, st.z);
-        for (let i = 0; i < 4; i++) {
-          const c = createDrinkCup3D(st.mode, null, 0, false);
-          c.position.y = i * 0.12; g.add(c);
-        }
+      [{ mode: 'dinein', x: -2.6, z: 1.55 }, { mode: 'takeout', x: -0.7, z: 1.55 }].forEach(st => {
+        const g = new THREE.Group(); g.position.set(st.x, 0.9, st.z);
+        for (let i = 0; i < 4; i++) { const c = createDrinkCup3D(st.mode, null, 0, false); c.position.y = i * 0.12; g.add(c); }
         const hit = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.2, 1.1), new THREE.MeshBasicMaterial({ visible: false }));
         hit.position.y = 0.45;
         hit.userData = { interact: 'cup_stack', mode: st.mode, worldPos: new THREE.Vector3(ZONE_X[2] + st.x, 1.2, st.z) };
-        g.add(hit);
-        root.add(g);
-        drinkCupStacks.push(hit);
+        g.add(hit); root.add(g); drinkCupStacks.push(hit);
       });
 
-      // DESKTOP CUP SEALER (桌上型封口機)
       const sx = 1.4, sz = 1.55;
-      const sealerGroup = new THREE.Group();
-      sealerGroup.position.set(sx, 0.9, sz);
-      const base = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.25, 1.15), new THREE.MeshStandardMaterial({ color: '#e5e7eb', metalness: 0.4, roughness: 0.3 }));
-      base.position.y = 0.12; sealerGroup.add(base);
-      const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.4, 0.36), new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.5 }));
-      pillar.position.set(0, 0.85, -0.38); sealerGroup.add(pillar);
-      const topBox = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.36, 1.05), new THREE.MeshStandardMaterial({ color: '#0284c7', roughness: 0.35 }));
-      topBox.position.set(0, 1.58, -0.05); sealerGroup.add(topBox);
-      const pressHead = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.18, 18), new THREE.MeshStandardMaterial({ color: '#374151', metalness: 0.7 }));
-      pressHead.position.set(0, 1.28, 0.1); sealerGroup.add(pressHead);
-      const led = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), new THREE.MeshBasicMaterial({ color: '#4ade80' }));
-      led.position.set(0.45, 1.58, 0.48); sealerGroup.add(led);
-      root.add(sealerGroup);
+      const sg = new THREE.Group(); sg.position.set(sx, 0.9, sz);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.25, 1.15), new THREE.MeshStandardMaterial({ color: '#e5e7eb', metalness: 0.4 })); base.position.y = 0.12;
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.4, 0.36), new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.5 })); pillar.position.set(0, 0.85, -0.38);
+      const topBox = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.36, 1.05), new THREE.MeshStandardMaterial({ color: '#0284c7' })); topBox.position.set(0, 1.58, -0.05);
+      const pressHead = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.18, 18), new THREE.MeshStandardMaterial({ color: '#374151', metalness: 0.7 })); pressHead.position.set(0, 1.28, 0.1);
+      const led = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), new THREE.MeshBasicMaterial({ color: '#4ade80' })); led.position.set(0.45, 1.58, 0.48);
+      sg.add(base, pillar, topBox, pressHead, led); root.add(sg);
+      sealerSpot = { worldPos: new THREE.Vector3(ZONE_X[2] + sx, 1.15, sz + 0.1), pressHead, ledMesh: led, cup: null, timer: 0 };
 
-      sealerSpot = {
-        worldPos: new THREE.Vector3(ZONE_X[2] + sx, 1.15, sz + 0.1),
-        pressHead,
-        ledMesh: led,
-        cup: null,
-        timer: 0,
-      };
-
-      // Bottom-Right Trash Bin in Drinks Zone
-      drinkTrashMesh = new THREE.Group();
-      drinkTrashMesh.position.set(3.25, 0.52, 2.25);
-      const db = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.52, 1.04, 22), new THREE.MeshStandardMaterial({ color: '#43a047', roughness: 0.45 }));
-      const dl = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.08, 22), new THREE.MeshStandardMaterial({ map: TEX.trashLid, roughness: 0.35 }));
+      drinkTrashMesh = new THREE.Group(); drinkTrashMesh.position.set(3.25, 0.52, 2.25);
+      const db = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.52, 1.04, 22), new THREE.MeshStandardMaterial({ color: '#43a047' }));
+      const dl = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.08, 22), new THREE.MeshStandardMaterial({ map: TEX.trashLid }));
       dl.position.y = 0.54; dl.rotation.y = -Math.PI / 2;
-      drinkTrashMesh.add(db, dl);
-      root.add(drinkTrashMesh);
+      drinkTrashMesh.add(db, dl); root.add(drinkTrashMesh);
     }
 
-    // =========================================================================
-    // 9. BUILD ZONE 0 (x = -14): AUTHENTIC TAIWANESE DINE-IN SEATING AREA
-    // =========================================================================
     function buildSeatingZone() {
       const root = new THREE.Group();
       root.position.set(ZONE_X[0], 0, 0);
       scene.add(root);
 
       const floor = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 10.5), new THREE.MeshStandardMaterial({ map: TEX.floorTile, roughness: 0.45 }));
-      floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
-      root.add(floor);
-
+      floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; root.add(floor);
       const wallMat = new THREE.MeshStandardMaterial({ map: TEX.wallTile, roughness: 0.3 });
       const stripeMat = new THREE.MeshStandardMaterial({ color: '#991b1b', roughness: 0.4 });
       const backW = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 5.2), wallMat); backW.position.set(0, 2.6, -4.0);
@@ -1673,19 +1740,11 @@
       const leftW = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 5.2), wallMat); leftW.rotation.y = Math.PI / 2; leftW.position.set(-5.2, 2.6, 0);
       root.add(backW, backS, leftW);
 
-      // Aluminum Sliding Window with Morning Sunbeam
-      const winFrame = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.45, 0.1), new THREE.MeshStandardMaterial({ color: '#475569' }));
-      winFrame.position.set(-2.0, 3.05, -3.95);
-      const winGlass = new THREE.Mesh(new THREE.PlaneGeometry(2.55, 1.25), new THREE.MeshStandardMaterial({ color: '#bae6fd', emissive: '#fef08a', emissiveIntensity: 0.25 }));
-      winGlass.position.set(-2.0, 3.05, -3.89);
-      root.add(winFrame, winGlass);
-
-      // Wall Menu Price Board & Tear-off Daily Calendar
-      const menuM = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.55, 0.05), new THREE.MeshStandardMaterial({ map: TEX.menuBoard }));
-      menuM.position.set(1.2, 2.95, -3.94);
-      const calM = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.68, 0.04), new THREE.MeshStandardMaterial({ map: TEX.calendar }));
-      calM.position.set(2.8, 3.0, -3.94);
-      root.add(menuM, calM);
+      const winFrame = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.45, 0.1), new THREE.MeshStandardMaterial({ color: '#475569' })); winFrame.position.set(-2.0, 3.05, -3.95);
+      const winGlass = new THREE.Mesh(new THREE.PlaneGeometry(2.55, 1.25), new THREE.MeshStandardMaterial({ color: '#bae6fd', emissive: '#fef08a', emissiveIntensity: 0.25 })); winGlass.position.set(-2.0, 3.05, -3.89);
+      const menuM = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.55, 0.05), new THREE.MeshStandardMaterial({ map: TEX.menuBoard })); menuM.position.set(1.2, 2.95, -3.94);
+      const calM = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.68, 0.04), new THREE.MeshStandardMaterial({ map: TEX.calendar })); calM.position.set(2.8, 3.0, -3.94);
+      root.add(winFrame, winGlass, menuM, calM);
 
       diningGridHelper = new THREE.GridHelper(8.4, 14, 0xf59e0b, 0x9ca3af);
       diningGridHelper.position.set(ZONE_X[0], 0.02, 0);
@@ -1704,17 +1763,14 @@
 
     function createFurniture3D(item) {
       const g = new THREE.Group();
-      const t = item.type;
-      const legMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.8 });
-
+      const t = item.type, legMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.8 });
       if (t === 'red_round_2') {
         const top = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.07, 24), new THREE.MeshStandardMaterial({ color: '#c62828', roughness: 0.25 }));
         top.position.y = 0.78; top.castShadow = true; g.add(top);
         const rim = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.025, 8, 24), legMat);
         rim.rotation.x = Math.PI / 2; rim.position.y = 0.78; g.add(rim);
         [[-0.35,-0.35],[0.35,-0.35],[-0.35,0.35],[0.35,0.35]].forEach(([lx, lz]) => {
-          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.78, 8), legMat);
-          leg.position.set(lx, 0.39, lz); g.add(leg);
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.78, 8), legMat); leg.position.set(lx, 0.39, lz); g.add(leg);
         });
         const s1 = createStool3D(); s1.position.set(-1.05, 0, 0);
         const s2 = createStool3D(); s2.position.set( 1.05, 0, 0);
@@ -1723,8 +1779,7 @@
         const top = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.07, 1.15), new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.3 }));
         top.position.y = 0.78; top.castShadow = true; g.add(top);
         [[-0.5,-0.45],[0.5,-0.45],[-0.5,0.45],[0.5,0.45]].forEach(([lx, lz]) => {
-          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.78, 8), legMat);
-          leg.position.set(lx, 0.39, lz); g.add(leg);
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.78, 8), legMat); leg.position.set(lx, 0.39, lz); g.add(leg);
         });
         const s1 = createStool3D(); s1.position.set(-0.98, 0, 0);
         const s2 = createStool3D(); s2.position.set( 0.98, 0, 0);
@@ -1733,8 +1788,7 @@
         const top = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.07, 1.15), new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.3 }));
         top.position.y = 0.78; top.castShadow = true; g.add(top);
         [[-0.95,-0.45],[0.95,-0.45],[-0.95,0.45],[0.95,0.45]].forEach(([lx, lz]) => {
-          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.78, 8), legMat);
-          leg.position.set(lx, 0.39, lz); g.add(leg);
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.78, 8), legMat); leg.position.set(lx, 0.39, lz); g.add(leg);
         });
         [[-0.55,-0.92],[0.55,-0.92],[-0.55,0.92],[0.55,0.92]].forEach(([sx, sz]) => {
           const s = createStool3D(); s.position.set(sx, 0, sz); g.add(s);
@@ -1749,7 +1803,6 @@
         const holder = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.35, 10), new THREE.MeshStandardMaterial({ color: '#dc2626' }));
         holder.position.set(0.28, 0.18, 0); g.add(holder);
       }
-
       const hit = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.3, 1.6), new THREE.MeshBasicMaterial({ visible: false }));
       hit.position.y = 0.65; hit.userData = { interact: 'furniture', uid: item.uid };
       g.add(hit);
@@ -1762,7 +1815,6 @@
       diningFurnitureMeshes.forEach(m => scene.remove(m.group));
       diningFurnitureMeshes = [];
       diningSeats = [];
-
       let tNum = 1;
       save.furniture.forEach(f => {
         const cat = FURNITURE_CATALOG.find(c => c.id === f.type);
@@ -1770,8 +1822,6 @@
         const group = createFurniture3D(f);
         scene.add(group);
         diningFurnitureMeshes.push({ uid: f.uid, data: f, group });
-
-        // Compute world seat positions for Dine-in Customers
         const rot = f.rot || 0;
         const localSeats = f.type === 'red_round_2' ? [[-1.05, 0], [1.05, 0]]
           : f.type === 'sq_fold_2' ? [[-0.98, 0], [0.98, 0]]
@@ -1781,8 +1831,7 @@
           const rx = lx * Math.cos(rot) + lz * Math.sin(rot);
           const rz = -lx * Math.sin(rot) + lz * Math.cos(rot);
           diningSeats.push({
-            uid: f.uid,
-            tableNum: f.tableNum,
+            uid: f.uid, tableNum: f.tableNum,
             seatPos: new THREE.Vector3(ZONE_X[0] + f.x + rx, 0, f.z + rz),
             tablePos: new THREE.Vector3(ZONE_X[0] + f.x, 0.85, f.z),
             occupiedBy: null,
@@ -1792,25 +1841,21 @@
     }
 
     // =========================================================================
-    // 10. DISTINCTIVE 3D CHARACTERS & ORDER SYSTEM
+    // 8. CHARACTERS, ORDERS & 3-PATH DELIVERY SYSTEM
     // =========================================================================
     function createCharacter3D(ch) {
       const g = new THREE.Group();
       const body = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.84, 14), new THREE.MeshStandardMaterial({ color: ch.jacket, roughness: 0.6 }));
       body.position.y = 0.42; body.castShadow = true; g.add(body);
-
       const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.42, 0.36), new THREE.MeshStandardMaterial({ color: ch.shirt }));
       shirt.position.set(0, 0.56, 0.14); g.add(shirt);
-
       if (ch.tie) {
         const tie = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, 0.04), new THREE.MeshStandardMaterial({ color: ch.tie }));
         tie.position.set(0, 0.52, 0.33); g.add(tie);
       }
-
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 14), new THREE.MeshStandardMaterial({ color: ch.skin, roughness: 0.5 }));
       head.position.y = 1.06; head.castShadow = true; g.add(head);
 
-      // Eyes & rosy cheeks
       const eyeMat = new THREE.MeshBasicMaterial({ color: '#1c1917' });
       const lEye = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), eyeMat); lEye.position.set(-0.09, 1.08, 0.23);
       const rEye = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), eyeMat); rEye.position.set( 0.09, 1.08, 0.23);
@@ -1819,38 +1864,36 @@
       const rCh = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), cheekMat); rCh.position.set( 0.15, 1.01, 0.21);
       g.add(lEye, rEye, lCh, rCh);
 
-      // Hair / Hat / Glasses based on style
       const hairMat = new THREE.MeshStandardMaterial({ color: ch.hair, roughness: 0.7 });
       const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.275, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
       hairCap.position.y = 1.08; g.add(hairCap);
 
-      if (ch.style === 'hardhat') {
-        const hat = new THREE.Mesh(new THREE.SphereGeometry(0.29, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), new THREE.MeshStandardMaterial({ color: '#facc15', roughness: 0.25 }));
-        hat.position.y = 1.12; g.add(hat);
-      } else if (ch.style === 'helmet') {
+      if (ch.style === 'helmet') {
         const hel = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.6), new THREE.MeshStandardMaterial({ color: '#0d9488', roughness: 0.2 }));
         hel.position.y = 1.1; g.add(hel);
-      } else if (ch.style === 'beanie_glasses') {
-        const bea = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), new THREE.MeshStandardMaterial({ color: '#d97706' }));
-        bea.position.y = 1.13; g.add(bea);
       } else if (ch.style === 'beret') {
         const ber = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.1, 14), new THREE.MeshStandardMaterial({ color: '#f472b6' }));
         ber.position.set(0.06, 1.28, 0); ber.rotation.z = -0.2; g.add(ber);
       } else if (ch.style === 'headband') {
         const band = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.03, 8, 18), new THREE.MeshStandardMaterial({ color: '#dc2626' }));
         band.rotation.x = Math.PI / 2; band.position.y = 1.16; g.add(band);
+      } else if (ch.style === 'strawhat') {
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.44, 0.04, 18), new THREE.MeshStandardMaterial({ color: '#eab308' }));
+        brim.position.y = 1.26; g.add(brim);
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.16, 14), new THREE.MeshStandardMaterial({ color: '#eab308' }));
+        crown.position.y = 1.35; g.add(crown);
+      } else if (ch.style === 'headphones') {
+        const band = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.025, 8, 18, Math.PI), new THREE.MeshStandardMaterial({ color: '#38bdf8' }));
+        band.position.y = 1.08; g.add(band);
       } else if (ch.style === 'ponytail') {
-        const pt = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), hairMat);
-        pt.position.set(0, 1.06, -0.28); g.add(pt);
+        const pt = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), hairMat); pt.position.set(0, 1.06, -0.28); g.add(pt);
       }
-
       if (ch.style.includes('glasses')) {
         const glMat = new THREE.MeshBasicMaterial({ color: '#111827' });
         const lg = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.012, 6, 12), glMat); lg.position.set(-0.09, 1.08, 0.25);
         const rg = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.012, 6, 12), glMat); rg.position.set( 0.09, 1.08, 0.25);
         g.add(lg, rg);
       }
-
       return g;
     }
 
@@ -1861,23 +1904,16 @@
       const freeCounterSlot = [0, 1, 2].find(s => !usedCounterSlots.includes(s));
 
       let mode = null;
-      if (freeSeat && freeCounterSlot !== undefined) {
-        mode = Math.random() < 0.55 ? 'dinein' : 'takeout';
-      } else if (freeSeat) {
-        mode = 'dinein';
-      } else if (freeCounterSlot !== undefined) {
-        mode = 'takeout';
-      } else {
-        return;
-      }
+      if (freeSeat && freeCounterSlot !== undefined) mode = Math.random() < 0.52 ? 'dinein' : 'takeout';
+      else if (freeSeat) mode = 'dinein';
+      else if (freeCounterSlot !== undefined) mode = 'takeout';
+      else return;
 
       const ch = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
       const dish = DISH_RECIPES[Math.floor(Math.random() * DISH_RECIPES.length)];
-      const wantSauce = Math.random() < 0.65 ? SAUCES[Math.floor(Math.random() * SAUCES.length)].id : null;
+      const wantSauce = Math.random() < 0.68 ? SAUCES[Math.floor(Math.random() * SAUCES.length)].id : null;
       const items = [{ kind: 'dish', id: dish.id, name: dish.name, price: dish.price, sauce: wantSauce, delivered: false }];
-
-      // 65% chance to also order a drink
-      if (Math.random() < 0.65) {
+      if (Math.random() < 0.6) {
         const dr = DRINKS[Math.floor(Math.random() * DRINKS.length)];
         items.push({ kind: 'drink', id: dr.id, name: dr.name, price: dr.price, delivered: false });
       }
@@ -1886,19 +1922,15 @@
       scene.add(mesh);
 
       const caddyCount = save.furniture.filter(f => f.type === 'table_caddy').length;
-      const maxPatience = 75 + (mode === 'dinein' ? caddyCount * 12 : 0);
+      const maxPatience = 82 + (mode === 'dinein' ? caddyCount * 12 : 0);
 
       const order = {
         id: 'ord_' + Date.now() + Math.random(),
         seq: nextOrderSeq++,
-        mode,
-        char: ch,
-        mesh,
-        items,
-        patience: maxPatience,
-        maxPatience,
+        mode, char: ch, mesh, items,
+        patience: maxPatience, maxPatience,
         state: mode === 'dinein' ? 'checkin' : 'waiting',
-        checkinTimer: 1.5,
+        checkinTimer: 1.4,
         counterSlot: mode === 'takeout' ? freeCounterSlot : 1,
         seat: mode === 'dinein' ? freeSeat : null,
         tableNum: mode === 'dinein' ? freeSeat.tableNum : 0,
@@ -1909,7 +1941,7 @@
       if (mode === 'dinein') {
         freeSeat.occupiedBy = order.id;
         mesh.position.set(ZONE_X[1] - 2.2, 1.5, -2.95);
-        showToast(`#${String(order.seq).padStart(2,'0')} ${ch.name}：內用一位！前往 ${freeSeat.tableNum}桌`, '#5eead4');
+        showToast(`#${String(order.seq).padStart(2,'0')} ${ch.name}：內用前往 ${freeSeat.tableNum}桌`, '#5eead4');
       } else {
         const cx = [-2.2, 0.0, 2.2][freeCounterSlot];
         mesh.position.set(ZONE_X[1] + cx, 1.5, -2.95);
@@ -1921,19 +1953,13 @@
       updateHUD();
     }
 
-    function deliverItemToOrder(order, trayItem) {
-      // Strict container validation
-      if (trayItem.mode !== order.mode) {
+    function deliverItemToOrder(order, payload) {
+      if (payload.mode !== order.mode) {
         audio.hotWarn();
-        const msg = order.mode === 'dinein'
-          ? '這位客人是「內用」，要用白盤或內用杯喔！'
-          : '這位客人是「外帶」，要用外帶盒或封口杯喔！';
-        showToast(msg, '#fca5a5');
+        showToast(order.mode === 'dinein' ? '這位客人是「內用」，請用白盤或內用杯！' : '這位客人是「外帶」，請用外帶盒或封口杯！', '#fca5a5');
         return false;
       }
-
-      // Find matching undelivered item
-      const targetItem = order.items.find(it => !it.delivered && it.kind === trayItem.kind && it.id === trayItem.id);
+      const targetItem = order.items.find(it => !it.delivered && it.kind === payload.kind && it.id === payload.id);
       if (!targetItem) {
         audio.hotWarn();
         showToast('這不是這位客人點的餐點喔！', '#fca5a5');
@@ -1941,46 +1967,40 @@
       }
 
       targetItem.delivered = true;
-      const sauceBonus = (targetItem.kind === 'dish' && targetItem.sauce && trayItem.sauce === targetItem.sauce) ? 10 : 0;
+      let sauceBonus = 0;
+      if (targetItem.kind === 'dish' && targetItem.sauce) {
+        if (payload.sauce === targetItem.sauce) sauceBonus = 12;
+        else showToast('提醒：客人想要加' + (SAUCES.find(s => s.id === targetItem.sauce)?.name || '') + '，小費略減', '#fde68a');
+      }
 
-      // Physically place 3D plate/cup on Dine-in table!
       if (order.mode === 'dinein' && order.seat) {
         const idx = order.deliveredMeshes.length;
-        const prop = trayItem.kind === 'dish'
+        const prop = payload.kind === 'dish'
           ? new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.25, 0.06, 16), new THREE.MeshStandardMaterial({ color: '#ffffff' }))
-          : createDrinkCup3D('dinein', trayItem.id, 0.9, false);
+          : createDrinkCup3D('dinein', payload.id, 0.9, false);
         prop.position.set(order.seat.tablePos.x + (idx === 0 ? -0.22 : 0.24), order.seat.tablePos.y, order.seat.tablePos.z);
         scene.add(prop);
         order.deliveredMeshes.push(prop);
       }
 
       audio.clink();
-
-      // Check if full order is complete
       const allDone = order.items.every(it => it.delivered);
       if (allDone) {
         combo++;
         const caddyBonus = order.mode === 'dinein' ? save.furniture.filter(f => f.type === 'table_caddy').length * 5 : 0;
         const basePrice = order.items.reduce((s, it) => s + it.price, 0);
-        const tip = 8 + Math.min(20, combo * 2) + sauceBonus + caddyBonus;
-        const total = basePrice + tip;
+        const total = basePrice + 8 + Math.min(20, combo * 2) + sauceBonus + caddyBonus;
         save.cash += total;
         save.served++;
         if (save.served % 12 === 0) save.day++;
         persistSave();
         audio.coin();
-        showToast(`#${String(order.seq).padStart(2,'0')} 完成出餐！+$${total}`, '#86efac');
-
-        if (order.mode === 'dinein') {
-          order.state = 'eating';
-          order.eatTimer = 3.5;
-        } else {
-          removeOrder(order);
-        }
+        showToast(`#${String(order.seq).padStart(2,'0')} 送餐完成！+$${total}`, '#86efac');
+        if (order.mode === 'dinein') { order.state = 'eating'; order.eatTimer = 3.5; }
+        else removeOrder(order);
       } else {
-        showToast(`已送上 ${trayItem.name}！`, '#fde047');
+        showToast(`已送上 ${payload.name}！`, '#fde047');
       }
-
       renderOrderBar();
       updateHUD();
       return true;
@@ -1995,17 +2015,63 @@
       updateHUD();
     }
 
-    // =========================================================================
-    // 11. ASSEMBLY & DISH MATCHING LOGIC
-    // =========================================================================
-    function matchDishFromIngredients(ingList) {
-      const sorted = [...ingList].sort();
-      for (const r of DISH_RECIPES) {
-        if (r.req.length === sorted.length && [...r.req].sort().every((v, i) => v === sorted[i])) {
-          return r;
+    // Find Order Card under pointer (Path 3: Direct drop onto bottom Order Card!)
+    function findOrderCardAtPoint(clientX, clientY) {
+      const cards = document.querySelectorAll('[data-order-id]');
+      for (const el of cards) {
+        const r = el.getBoundingClientRect();
+        if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
+          return orders.find(o => o.id === el.dataset.orderId) || null;
         }
       }
       return null;
+    }
+
+    // =========================================================================
+    // 9. GRIDDLE ITEM FUSION, ASSEMBLY & SAUCE SYSTEM
+    // =========================================================================
+    function rebuildGriddleItemVisual(item) {
+      const pos = item.mesh.position.clone();
+      const rotX = item.mesh.rotation.x;
+      scene.remove(item.mesh);
+
+      const created = createVolumetricFood(item.components, item.sideA, item.sideB);
+      const g = created.group;
+      g.position.copy(pos);
+      g.rotation.x = rotX;
+
+      if (item.sauce && item.sauceProgress > 0.05) {
+        const rib = createSauceRibbon3D(item.sauce, item.sauceProgress);
+        g.add(rib);
+        item.sauceRibbon = rib;
+      }
+
+      const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.36, 12), new THREE.MeshBasicMaterial({ visible: false }));
+      hit.position.y = 0.1;
+      hit.userData = { interact: 'griddle_item', itemId: item.id };
+      g.add(hit);
+      scene.add(g);
+
+      item.mesh = g;
+      item.topMat = created.topMat;
+      item.botMat = created.botMat;
+    }
+
+    function fuseOntoGriddleItem(targetItem, newComponents, extraSideA, extraSideB) {
+      const res = canFuseComponents(targetItem.components, newComponents);
+      if (!res) return false;
+      targetItem.components = res.combined;
+      // Smoothly blend cook progress
+      if (extraSideA !== undefined) {
+        targetItem.sideA = Math.min(100, (targetItem.sideA + extraSideA) * 0.55);
+        targetItem.sideB = Math.min(100, (targetItem.sideB + extraSideB) * 0.55);
+      }
+      targetItem.jiggleTimer = 0.32;
+      rebuildGriddleItemVisual(targetItem);
+      audio.fuse();
+      spawnSteamBurst(targetItem.mesh.position.x, targetItem.mesh.position.z, 7);
+      showToast('✨ 融合為：' + res.label + '！', '#fde047');
+      return true;
     }
 
     function ensureAssemblySlot(slotIdx, mode) {
@@ -2022,32 +2088,45 @@
       }
       const foodGroup = new THREE.Group();
       g.add(foodGroup);
-      const hit = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.55, 0.98), new THREE.MeshBasicMaterial({ visible: false }));
-      hit.position.y = 0.22;
+      // Generous invisible hitbox so plated/boxed dishes are ALWAYS easy to grab and drag!
+      const hit = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.75, 1.15), new THREE.MeshBasicMaterial({ visible: false }));
+      hit.position.y = 0.28;
       hit.userData = { interact: 'assembly_dish', slotIdx };
       g.add(hit);
       scene.add(g);
 
-      slot.dish = { mode, mesh: g, foodGroup, items: [], sauce: null, matched: null };
+      slot.dish = { mode, mesh: g, foodGroup, items: [], sauce: null, sauceProgress: 0, sauceRibbon: null, matched: null };
       audio.clink();
       return slot.dish;
     }
 
-    function addIngredientToAssembly(slotIdx, ingId, modePreference) {
+    function addComponentsToAssembly(slotIdx, compList, modePref, existingSauce, existingSauceProg) {
       const slot = assemblySlots[slotIdx];
-      const dish = ensureAssemblySlot(slotIdx, modePreference || 'dinein');
-      dish.items.push(ingId);
-      const vis = createGriddleFoodMesh(ingId, 85, 85).group;
-      vis.scale.setScalar(0.85);
-      vis.position.set(0, 0.08 + dish.foodGroup.children.length * 0.045, 0);
+      const dish = ensureAssemblySlot(slotIdx, modePref || 'dinein');
+      compList.forEach(c => { if (!dish.items.includes(c)) dish.items.push(c); });
+      if (existingSauce && existingSauceProg >= 1) {
+        dish.sauce = existingSauce;
+        dish.sauceProgress = 1;
+      }
+
+      // Rebuild volumetric fused food inside plate/box!
+      while (dish.foodGroup.children.length) dish.foodGroup.remove(dish.foodGroup.children[0]);
+      const vis = createVolumetricFood(dish.items, 85, 85).group;
+      vis.scale.setScalar(0.86);
+      vis.position.y = 0.08;
       dish.foodGroup.add(vis);
+
+      if (dish.sauce && dish.sauceProgress > 0.05) {
+        dish.sauceRibbon = createSauceRibbon3D(dish.sauce, dish.sauceProgress);
+        dish.sauceRibbon.scale.setScalar(0.86);
+        dish.sauceRibbon.position.y = 0.08;
+        dish.foodGroup.add(dish.sauceRibbon);
+      }
+
       dish.matched = matchDishFromIngredients(dish.items);
       audio.clink();
-      if (dish.matched) {
-        showToast(`組裝完成：${dish.matched.name}！`, '#86efac');
-      } else {
-        showToast(`已放上 ${INGREDIENTS.find(i => i.id === ingId)?.name}`, '#fef08a');
-      }
+      if (dish.matched) showToast(`已裝盤：${dish.matched.name}（可直接拖給客人！）`, '#86efac');
+      else showToast(`已放入餐具`, '#fef08a');
     }
 
     window.quickMoveDishToTray = function(slotIdx) {
@@ -2055,43 +2134,31 @@
       if (!slot || !slot.dish || !slot.dish.matched) return;
       const d = slot.dish;
       const ok = addToServingTray({
-        kind: 'dish',
-        id: d.matched.id,
-        name: d.matched.name,
-        icon: d.matched.icon,
-        mode: d.mode,
-        sauce: d.sauce,
+        kind: 'dish', id: d.matched.id, name: d.matched.name,
+        icon: d.matched.icon, mode: d.mode, sauce: d.sauceProgress >= 0.99 ? d.sauce : null,
       });
-      if (ok) {
-        scene.remove(d.mesh);
-        slot.dish = null;
-      }
+      if (ok) { scene.remove(d.mesh); slot.dish = null; }
     };
 
     window.quickMoveDrinkToTray = function(sourceType, idx) {
-      let cupObj = null;
       if (sourceType === 'fill') {
         const sp = drinkFillSpots[idx];
         if (!sp || !sp.cup || !sp.cup.ready) return;
-        cupObj = sp.cup;
-        const ok = addToServingTray({
-          kind: 'drink', id: cupObj.drinkId, name: DRINKS.find(d => d.id === cupObj.drinkId).name,
-          icon: DRINKS.find(d => d.id === cupObj.drinkId).icon, mode: cupObj.mode,
-        });
-        if (ok) { scene.remove(cupObj.mesh); sp.cup = null; }
+        const dr = DRINKS.find(d => d.id === sp.cup.drinkId);
+        if (addToServingTray({ kind: 'drink', id: dr.id, name: dr.name, icon: dr.icon, mode: sp.cup.mode })) {
+          scene.remove(sp.cup.mesh); sp.cup = null;
+        }
       } else if (sourceType === 'sealer') {
         if (!sealerSpot || !sealerSpot.cup || !sealerSpot.cup.ready) return;
-        cupObj = sealerSpot.cup;
-        const ok = addToServingTray({
-          kind: 'drink', id: cupObj.drinkId, name: DRINKS.find(d => d.id === cupObj.drinkId).name,
-          icon: DRINKS.find(d => d.id === cupObj.drinkId).icon, mode: cupObj.mode,
-        });
-        if (ok) { scene.remove(cupObj.mesh); sealerSpot.cup = null; }
+        const dr = DRINKS.find(d => d.id === sealerSpot.cup.drinkId);
+        if (addToServingTray({ kind: 'drink', id: dr.id, name: dr.name, icon: dr.icon, mode: sealerSpot.cup.mode })) {
+          scene.remove(sealerSpot.cup.mesh); sealerSpot.cup = null;
+        }
       }
     };
 
     // =========================================================================
-    // 12. POINTER INTERACTION (STRICT SPATULA + OPTION B + SWIPE NAVIGATION)
+    // 10. POINTER INTERACTION (HOLD 0.35s SCOOP / SWIPE FLIP / SAUCE PROGRESS)
     // =========================================================================
     function setPointerFromClient(cx, cy) {
       const rect = renderer.domElement.getBoundingClientRect();
@@ -2112,7 +2179,6 @@
       setPointerFromClient(e.clientX, e.clientY);
       raycaster.setFromCamera(pointer, camera);
 
-      // --- ZONE 0: SEATING AREA ---
       if (currentZone === 0) {
         if (diningEditMode) {
           const furnHits = raycaster.intersectObjects(diningFurnitureMeshes.map(f => f.group), true);
@@ -2130,13 +2196,16 @@
         return;
       }
 
-      // --- ZONE 1: KITCHEN ---
       if (currentZone === 1) {
+        // Priority order: assembly dishes -> spatula -> sauces -> bins -> stacks -> griddle items -> sign
         const targets = [
-          signMesh, plateStackMesh, boxStackMesh,
-          ...binMeshes, ...sauceMeshes, spatulaMesh,
-          ...griddleItems.map(i => i.mesh),
           ...assemblySlots.filter(s => s.dish).map(s => s.dish.mesh),
+          spatulaMesh,
+          ...sauceMeshes,
+          ...binMeshes,
+          plateStackMesh, boxStackMesh,
+          ...griddleItems.map(i => i.mesh),
+          signMesh,
         ];
         const hits = raycaster.intersectObjects(targets, true);
         if (hits.length) {
@@ -2159,16 +2228,15 @@
             }
             if (kind === 'bin') {
               const ingId = obj.userData.ingId;
-              if ((save.stock[ingId] || 0) <= 0) { showToast('食材不足！請點右上角「📦」進貨', '#fca5a5'); return; }
-              const ghost = createGriddleFoodMesh(ingId, 0, 0).group;
+              if ((save.stock[ingId] || 0) <= 0) { showToast('食材不足！請點「📦」進貨', '#fca5a5'); return; }
+              const ghost = createVolumetricSingleFood(ingId, 0, 0).group;
               ghost.position.copy(getPlaneHit(1.25));
               scene.add(ghost);
-              dragState = { type: 'raw_ing', ingId, mesh: ghost };
+              dragState = { type: 'raw_ing', ingId, mesh: ghost, fusionTarget: null, fusionLabel: '' };
               dropRingMesh.visible = true;
               return;
             }
             if (kind === 'griddle_item') {
-              // STRICT SPATULA-ONLY RULE!
               const gItem = griddleItems.find(x => x.id === obj.userData.itemId);
               if (gItem) {
                 gItem.jiggleTimer = 0.25;
@@ -2178,12 +2246,19 @@
               return;
             }
             if (kind === 'spatula') {
-              dragState = { type: 'spatula', mesh: spatulaMesh, carriedItem: null };
+              dragState = {
+                type: 'spatula', mesh: spatulaMesh, carriedItem: null,
+                lastClientY: e.clientY, lastClientX: e.clientX,
+                dwellItem: null, dwellTimer: 0, fusionTarget: null, fusionLabel: '',
+              };
               return;
             }
             if (kind === 'sauce') {
-              dragState = { type: 'sauce', sauceId: obj.userData.sauceId, mesh: obj.userData.parentGroup, home: obj.userData.home };
-              dragState.mesh.rotation.z = 2.4;
+              dragState = {
+                type: 'sauce', sauceId: obj.userData.sauceId,
+                mesh: obj.userData.parentGroup, home: obj.userData.home,
+                pouringTarget: null, squirtCooldown: 0,
+              };
               return;
             }
             if (kind === 'assembly_dish') {
@@ -2191,7 +2266,17 @@
               const slot = assemblySlots[slotIdx];
               if (slot && slot.dish) {
                 dragState = { type: 'assembly_dish', slotIdx, dish: slot.dish, mesh: slot.dish.mesh };
+                slot.dish.mesh.scale.setScalar(1.14);
                 dropRingMesh.visible = true;
+                if (slot.dish.matched) {
+                  const ghost = document.getElementById('tray-drag-ghost');
+                  document.getElementById('ghost-icon').textContent = slot.dish.matched.icon;
+                  document.getElementById('ghost-label').textContent = slot.dish.matched.name;
+                  document.getElementById('ghost-sub').textContent = slot.dish.mode === 'dinein' ? '拖到托盤或內用訂單卡' : '拖給吧台客人或訂單卡';
+                  ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px';
+                  ghost.classList.remove('hidden');
+                }
+                renderOrderBar();
                 return;
               }
             }
@@ -2201,7 +2286,6 @@
         return;
       }
 
-      // --- ZONE 2: DRINKS BAR ---
       if (currentZone === 2) {
         const targets = [...drinkCupStacks];
         drinkFillSpots.forEach(sp => { if (sp.cup) targets.push(sp.cup.mesh); });
@@ -2224,12 +2308,12 @@
               return;
             }
             if (kind === 'filled_cup') {
-              const src = obj.userData.source;
-              const idx = obj.userData.idx;
+              const src = obj.userData.source, idx = obj.userData.idx;
               const cup = src === 'fill' ? drinkFillSpots[idx].cup : sealerSpot.cup;
               if (cup && !cup.pouring && !cup.sealing) {
                 dragState = { type: 'filled_cup', source: src, idx, cup, mesh: cup.mesh, origPos: cup.mesh.position.clone() };
                 dropRingMesh.visible = true;
+                renderOrderBar();
                 return;
               }
             }
@@ -2242,30 +2326,22 @@
     function onWindowPointerMove(e) {
       if (!threeReady) return;
 
-      // 1. Serving Tray Drag-to-Serve
       if (trayDragState) {
-        trayDragState.clientX = e.clientX;
-        trayDragState.clientY = e.clientY;
+        trayDragState.clientX = e.clientX; trayDragState.clientY = e.clientY;
         const ghost = document.getElementById('tray-drag-ghost');
-        ghost.style.left = e.clientX + 'px';
-        ghost.style.top = e.clientY + 'px';
-
-        // Highlight hovered 3D customer
+        ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px';
         setPointerFromClient(e.clientX, e.clientY);
         raycaster.setFromCamera(pointer, camera);
         const pHit = getPlaneHit(1.1);
         let hovered = null;
         orders.forEach(o => {
           if (o.state === 'eating') return;
-          const d = Math.hypot(o.mesh.position.x - pHit.x, o.mesh.position.z - pHit.z);
-          if (d < 1.35) hovered = o;
+          if (Math.hypot(o.mesh.position.x - pHit.x, o.mesh.position.z - pHit.z) < 1.45) hovered = o;
         });
         if (hovered && customerHighlightRing) {
           customerHighlightRing.visible = true;
           customerHighlightRing.position.set(hovered.mesh.position.x, hovered.mesh.position.y + 0.05, hovered.mesh.position.z);
-        } else if (customerHighlightRing) {
-          customerHighlightRing.visible = false;
-        }
+        } else if (customerHighlightRing) customerHighlightRing.visible = false;
         return;
       }
 
@@ -2283,47 +2359,82 @@
       }
 
       const pos = getPlaneHit(1.25);
-      if (['raw_ing', 'assembly_dish', 'empty_cup', 'filled_cup'].includes(dragState.type)) {
+
+      if (dragState.type === 'raw_ing') {
         dragState.mesh.position.set(pos.x, 1.25, pos.z);
         dropRingMesh.position.set(pos.x, 0.98, pos.z);
-      } else if (dragState.type === 'sauce') {
-        dragState.mesh.position.set(pos.x, 1.6, pos.z);
-      } else if (dragState.type === 'spatula') {
+        // Check fusion target on griddle
+        let fTarget = null, fLabel = '';
+        for (const item of griddleItems) {
+          if (Math.hypot(item.mesh.position.x - pos.x, item.mesh.position.z - pos.z) < 0.72) {
+            const res = canFuseComponents(item.components, [dragState.ingId]);
+            if (res) { fTarget = item; fLabel = res.label; break; }
+          }
+        }
+        dragState.fusionTarget = fTarget; dragState.fusionLabel = fLabel;
+        if (fTarget) {
+          fusionHighlightRing.visible = true;
+          fusionHighlightRing.position.set(fTarget.mesh.position.x, 0.99, fTarget.mesh.position.z);
+        } else fusionHighlightRing.visible = false;
+      }
+      else if (dragState.type === 'assembly_dish') {
+        dragState.mesh.position.set(pos.x, 1.32, pos.z);
+        dropRingMesh.position.set(pos.x, 0.98, pos.z);
+        const ghost = document.getElementById('tray-drag-ghost');
+        if (!ghost.classList.contains('hidden')) {
+          ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px';
+        }
+      }
+      else if (['empty_cup', 'filled_cup'].includes(dragState.type)) {
+        dragState.mesh.position.set(pos.x, 1.25, pos.z);
+        dropRingMesh.position.set(pos.x, 0.98, pos.z);
+      }
+      else if (dragState.type === 'sauce') {
+        dragState.mesh.position.set(pos.x, 1.65, pos.z);
+      }
+      else if (dragState.type === 'spatula') {
+        const dyScreen = e.clientY - dragState.lastClientY;
+        const dxScreen = e.clientX - dragState.lastClientX;
+        dragState.lastClientY = e.clientY;
+        dragState.lastClientX = e.clientX;
         dragState.mesh.position.set(pos.x, 1.05, pos.z);
-        const bladeX = pos.x;
-        const bladeZ = pos.z - 0.26;
 
-        // OPTION B SPATULA LOGIC
-        if (!dragState.carriedItem) {
+        const bladeX = pos.x, bladeZ = pos.z - 0.26;
+
+        // If carrying food, check fusion highlight over another griddle item
+        if (dragState.carriedItem) {
+          let fTarget = null, fLabel = '';
           for (const item of griddleItems) {
-            const dist = Math.hypot(item.mesh.position.x - bladeX, item.mesh.position.z - bladeZ);
-            if (dist < 0.58 && item.flipCooldown <= 0) {
-              const bothCooked = (item.baseType === 'cheese' && item.sideA >= 55) || (item.sideA >= 60 && item.sideB >= 60);
-              const isBurnt = item.sideA >= 135 || item.sideB >= 135;
-
-              if (bothCooked || isBurnt) {
-                // SCOOP onto spatula blade!
-                dragState.carriedItem = item;
-                griddleItems = griddleItems.filter(x => x !== item);
-                scene.remove(item.mesh);
-                item.mesh.position.set(0, 0.05, 0);
-                spatulaCarrySlot.add(item.mesh);
-                audio.scoop();
-                showToast(isBurnt ? '鏟起焦掉食材，拖到垃圾桶！' : '鏟起！拖到盤子或外帶盒', isBurnt ? '#fca5a5' : '#86efac');
-                break;
-              } else {
-                // AUTO-FLIP with realistic 180-deg parabolic arc!
+            if (Math.hypot(item.mesh.position.x - bladeX, item.mesh.position.z - bladeZ) < 0.72) {
+              const res = canFuseComponents(item.components, dragState.carriedItem.components);
+              if (res) { fTarget = item; fLabel = res.label; break; }
+            }
+          }
+          dragState.fusionTarget = fTarget; dragState.fusionLabel = fLabel;
+          if (fTarget) {
+            fusionHighlightRing.visible = true;
+            fusionHighlightRing.position.set(fTarget.mesh.position.x, 0.99, fTarget.mesh.position.z);
+          } else fusionHighlightRing.visible = false;
+        } else {
+          // VERTICAL SWIPE OVER FOOD => FLIP!
+          if (Math.abs(dyScreen) > 10 && Math.abs(dyScreen) > Math.abs(dxScreen) * 1.15) {
+            for (const item of griddleItems) {
+              if (Math.hypot(item.mesh.position.x - bladeX, item.mesh.position.z - bladeZ) < 0.68 && item.flipCooldown <= 0) {
                 item.downSide = item.downSide === 'A' ? 'B' : 'A';
-                item.flipCooldown = 0.75;
+                item.flipCooldown = 0.45;
                 item.flipAnim = 1.0;
                 item.startRotX = item.mesh.rotation.x;
                 item.targetRotX = item.startRotX + Math.PI;
+                dragState.dwellItem = null; dragState.dwellTimer = 0;
                 audio.spatulaFlip();
                 spawnSteamBurst(item.mesh.position.x, item.mesh.position.z, 5);
                 showToast('翻面！', '#fde047');
                 break;
               }
             }
+          } else if (Math.hypot(dxScreen, dyScreen) > 8) {
+            // Moving fast resets dwell scoop timer
+            dragState.dwellTimer = Math.max(0, dragState.dwellTimer - 0.12);
           }
         }
       }
@@ -2332,65 +2443,59 @@
     function onWindowPointerUp(e) {
       if (!threeReady) return;
 
-      // 1. Finish Serving Tray Drag
       if (trayDragState) {
-        const ghost = document.getElementById('tray-drag-ghost');
-        ghost.classList.add('hidden');
+        document.getElementById('tray-drag-ghost').classList.add('hidden');
         if (customerHighlightRing) customerHighlightRing.visible = false;
 
-        // Check if dropped on mini trash button
         const trashRect = document.getElementById('tray-trash-drop').getBoundingClientRect();
         if (e.clientX >= trashRect.left && e.clientX <= trashRect.right && e.clientY >= trashRect.top && e.clientY <= trashRect.bottom) {
           servingTray[trayDragState.slotIdx] = null;
-          renderServingTray();
-          audio.trash();
-          showToast('已丟棄托盤餐點', '#cbd5e1');
-          trayDragState = null;
-          return;
+          renderServingTray(); audio.trash(); showToast('已丟棄托盤餐點', '#cbd5e1');
+          trayDragState = null; renderOrderBar(); return;
         }
 
-        // Check if dropped on a 3D customer
-        setPointerFromClient(e.clientX, e.clientY);
-        raycaster.setFromCamera(pointer, camera);
-        const pHit = getPlaneHit(1.1);
-        let targetOrder = null, bestDist = 1.5;
-        orders.forEach(o => {
-          if (o.state === 'eating') return;
-          const d = Math.hypot(o.mesh.position.x - pHit.x, o.mesh.position.z - pHit.z);
-          if (d < bestDist) { bestDist = d; targetOrder = o; }
-        });
+        // Path 3: Dropped onto Order Card
+        let targetOrder = findOrderCardAtPoint(e.clientX, e.clientY);
+        // Path 1/2: Dropped onto 3D Customer
+        if (!targetOrder) {
+          setPointerFromClient(e.clientX, e.clientY);
+          raycaster.setFromCamera(pointer, camera);
+          const pHit = getPlaneHit(1.1);
+          let bestDist = 1.65;
+          orders.forEach(o => {
+            if (o.state === 'eating') return;
+            const d = Math.hypot(o.mesh.position.x - pHit.x, o.mesh.position.z - pHit.z);
+            if (d < bestDist) { bestDist = d; targetOrder = o; }
+          });
+        }
 
         if (targetOrder) {
-          const ok = deliverItemToOrder(targetOrder, trayDragState.item);
-          if (ok) {
+          if (deliverItemToOrder(targetOrder, trayDragState.item)) {
             servingTray[trayDragState.slotIdx] = null;
             renderServingTray();
           }
         }
         trayDragState = null;
+        renderOrderBar();
         return;
       }
 
-      // 2. Check Horizontal Swipe Navigation
       if (swipeState && !dragState) {
-        const dx = e.clientX - swipeState.startX;
-        const dy = e.clientY - swipeState.startY;
+        const dx = e.clientX - swipeState.startX, dy = e.clientY - swipeState.startY;
         swipeState = null;
         if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-          if (dx > 0) setZone(currentZone - 1);
-          else setZone(currentZone + 1);
+          setZone(dx > 0 ? currentZone - 1 : currentZone + 1);
         }
         return;
       }
 
       if (!dragState) return;
       dropRingMesh.visible = false;
+      fusionHighlightRing.visible = false;
+      document.getElementById('tray-drag-ghost').classList.add('hidden');
 
       if (dragState.type === 'furniture') {
-        persistSave();
-        rebuildDiningFurniture();
-        dragState = null;
-        return;
+        persistSave(); rebuildDiningFurniture(); dragState = null; return;
       }
 
       const p = dragState.mesh.position;
@@ -2398,33 +2503,40 @@
       // --- DROP RAW INGREDIENT ---
       if (dragState.type === 'raw_ing') {
         scene.remove(dragState.mesh);
-        // Special convenience: Cheese can drop directly onto an assembly dish!
+        // Trigger A: Fuse onto existing griddle item!
+        if (dragState.fusionTarget) {
+          save.stock[dragState.ingId] = Math.max(0, (save.stock[dragState.ingId] || 1) - 1);
+          persistSave();
+          fuseOntoGriddleItem(dragState.fusionTarget, [dragState.ingId]);
+          dragState = null; return;
+        }
+        // Convenience: Cheese directly onto assembly dish
         if (dragState.ingId === 'cheese') {
-          const targetSlot = assemblySlots.find(s => s.dish && Math.hypot(s.pos.x - p.x, s.pos.z - p.z) < 0.85);
+          const targetSlot = assemblySlots.find(s => s.dish && Math.hypot(s.pos.x - p.x, s.pos.z - p.z) < 0.9);
           if (targetSlot) {
             save.stock.cheese = Math.max(0, (save.stock.cheese || 1) - 1);
             persistSave();
-            addIngredientToAssembly(targetSlot.idx, 'cheese', targetSlot.dish.mode);
-            dragState = null;
-            return;
+            addComponentsToAssembly(targetSlot.idx, ['cheese'], targetSlot.dish.mode);
+            dragState = null; return;
           }
         }
+        // Drop onto griddle
         const onGriddle = p.x > -3.7 && p.x < 2.2 && p.z > 0.95 && p.z < 3.15;
         if (onGriddle) {
           save.stock[dragState.ingId] = Math.max(0, (save.stock[dragState.ingId] || 1) - 1);
           persistSave();
           const id = 'g_' + Date.now() + Math.random();
-          const created = createGriddleFoodMesh(dragState.ingId, 0, 0);
+          const created = createVolumetricFood([dragState.ingId], 0, 0);
           const g = created.group;
           g.position.set(p.x, 0.98, p.z);
-          const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.3, 12), new THREE.MeshBasicMaterial({ visible: false }));
-          hit.userData = { interact: 'griddle_item', itemId: id };
-          g.add(hit);
-          scene.add(g);
+          const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.36, 12), new THREE.MeshBasicMaterial({ visible: false }));
+          hit.position.y = 0.1; hit.userData = { interact: 'griddle_item', itemId: id };
+          g.add(hit); scene.add(g);
           griddleItems.push({
-            id, mesh: g, baseType: dragState.ingId,
+            id, mesh: g, components: [dragState.ingId],
             sideA: 0, sideB: 0, downSide: 'B',
             flipCooldown: 0.25, flipAnim: 0, startRotX: 0, targetRotX: 0, jiggleTimer: 0,
+            sauce: null, sauceProgress: 0, sauceRibbon: null,
             topMat: created.topMat, botMat: created.botMat, lastTexStepA: 0, lastTexStepB: 0,
           });
           audio.hotDrop();
@@ -2432,7 +2544,7 @@
         }
       }
 
-      // --- RELEASE SPATULA (WITH OR WITHOUT CARRIED FOOD) ---
+      // --- RELEASE SPATULA ---
       else if (dragState.type === 'spatula') {
         if (dragState.carriedItem) {
           const item = dragState.carriedItem;
@@ -2440,27 +2552,25 @@
           spatulaCarrySlot.remove(item.mesh);
 
           const overTrash = Math.hypot(bx - kitchenTrashMesh.position.x, bz - kitchenTrashMesh.position.z) < 1.05;
-          const overPlateStack = Math.hypot(bx - plateStackMesh.position.x, bz - plateStackMesh.position.z) < 0.85;
-          const overBoxStack = Math.hypot(bx - boxStackMesh.position.x, bz - boxStackMesh.position.z) < 0.85;
-          const nearAssembly = assemblySlots.find(s => Math.hypot(bx - s.pos.x, bz - s.pos.z) < 0.85);
+          const overPlateStack = Math.hypot(bx - plateStackMesh.position.x, bz - plateStackMesh.position.z) < 0.88;
+          const overBoxStack = Math.hypot(bx - boxStackMesh.position.x, bz - boxStackMesh.position.z) < 0.88;
+          const nearAssembly = assemblySlots.find(s => Math.hypot(bx - s.pos.x, bz - s.pos.z) < 0.9);
           const isBurnt = item.sideA >= 135 || item.sideB >= 135;
 
           if (overTrash) {
-            audio.trash();
-            showToast('已丟進垃圾桶', '#cbd5e1');
+            audio.trash(); showToast('已丟進垃圾桶', '#cbd5e1');
+          } else if (dragState.fusionTarget && !isBurnt) {
+            // Trigger B: Fuse carried griddle item onto another griddle item!
+            fuseOntoGriddleItem(dragState.fusionTarget, item.components, item.sideA, item.sideB);
           } else if (!isBurnt && (nearAssembly || overPlateStack || overBoxStack)) {
             let slotIdx = nearAssembly ? nearAssembly.idx : assemblySlots.findIndex(s => !s.dish);
             if (slotIdx === -1) slotIdx = 0;
             const prefMode = overBoxStack ? 'takeout' : (overPlateStack ? 'dinein' : (assemblySlots[slotIdx].dish ? assemblySlots[slotIdx].dish.mode : 'dinein'));
-            addIngredientToAssembly(slotIdx, item.baseType, prefMode);
-          } else if (isBurnt && (nearAssembly || overPlateStack || overBoxStack)) {
-            audio.hotWarn();
-            showToast('焦掉的食物不能盛盤！請丟進垃圾桶', '#fca5a5');
-            item.mesh.position.set(Math.max(-3.4, Math.min(1.9, bx)), 0.98, Math.max(1.1, Math.min(2.9, bz)));
-            scene.add(item.mesh);
-            griddleItems.push(item);
+            addComponentsToAssembly(slotIdx, item.components, prefMode, item.sauce, item.sauceProgress);
           } else {
-            // Put back on griddle
+            if (isBurnt && (nearAssembly || overPlateStack || overBoxStack)) {
+              audio.hotWarn(); showToast('焦掉的食物不能盛盤！請丟進垃圾桶', '#fca5a5');
+            }
             item.mesh.position.set(Math.max(-3.4, Math.min(1.9, bx)), 0.98, Math.max(1.1, Math.min(2.9, bz)));
             scene.add(item.mesh);
             griddleItems.push(item);
@@ -2471,62 +2581,58 @@
 
       // --- RELEASE SAUCE BOTTLE ---
       else if (dragState.type === 'sauce') {
-        const targetSlot = assemblySlots.find(s => s.dish && Math.hypot(s.pos.x - p.x, s.pos.z - p.z) < 0.9);
-        if (targetSlot) {
-          targetSlot.dish.sauce = dragState.sauceId;
-          const sObj = SAUCES.find(s => s.id === dragState.sauceId);
-          const drizzle = new THREE.Mesh(
-            new THREE.TorusGeometry(0.18, 0.025, 6, 16),
-            new THREE.MeshStandardMaterial({ color: sObj.color, roughness: 0.2 })
-          );
-          drizzle.rotation.x = Math.PI / 2;
-          drizzle.position.y = 0.14 + targetSlot.dish.foodGroup.children.length * 0.04;
-          targetSlot.dish.foodGroup.add(drizzle);
-          audio.squirt();
-          showToast('擠上 ' + sObj.name + '！', '#fed7aa');
-        }
         dragState.mesh.position.copy(dragState.home);
-        dragState.mesh.rotation.z = 0;
+        dragState.mesh.rotation.set(0, 0, 0);
       }
 
-      // --- RELEASE ASSEMBLY DISH ---
+      // --- RELEASE ASSEMBLY DISH (3-PATH DELIVERY!) ---
       else if (dragState.type === 'assembly_dish') {
         const slot = assemblySlots[dragState.slotIdx];
+        const dish = slot.dish;
+        dish.mesh.scale.setScalar(1);
+
         const overTrash = Math.hypot(p.x - kitchenTrashMesh.position.x, p.z - kitchenTrashMesh.position.z) < 1.05;
         const trayRect = document.getElementById('serving-tray-bar').getBoundingClientRect();
-        const overTray = e.clientY >= trayRect.top - 20;
+        const overTray = e.clientY >= trayRect.top - 18 && e.clientY <= trayRect.bottom + 5;
+        const cardOrder = findOrderCardAtPoint(e.clientX, e.clientY);
 
         if (overTrash) {
-          scene.remove(slot.dish.mesh);
-          slot.dish = null;
-          audio.trash();
-          showToast('已清空餐盤', '#cbd5e1');
-        } else if (overTray && slot.dish.matched) {
+          scene.remove(dish.mesh); slot.dish = null; audio.trash(); showToast('已清空餐盤', '#cbd5e1');
+        } else if (cardOrder && dish.matched) {
+          // Path 3: Direct drop onto bottom Order Card!
+          const ok = deliverItemToOrder(cardOrder, {
+            kind: 'dish', id: dish.matched.id, name: dish.matched.name,
+            icon: dish.matched.icon, mode: dish.mode, sauce: dish.sauceProgress >= 0.99 ? dish.sauce : null,
+          });
+          if (ok) { scene.remove(dish.mesh); slot.dish = null; }
+          else dish.mesh.position.copy(slot.pos);
+        } else if (overTray && dish.matched) {
+          // Path 2: Drop into Serving Tray
           window.quickMoveDishToTray(dragState.slotIdx);
-        } else if (p.z < -2.1 && slot.dish.matched) {
-          // Direct serve to waiting Takeout customer at Front Counter
-          let best = null, bestD = 1.4;
+        } else if (p.z < -1.85 && dish.matched) {
+          // Path 1: Direct drop onto 3D Front Counter Takeout Customer (generous radius!)
+          let best = null, bestD = 1.65;
           orders.filter(o => o.mode === 'takeout').forEach(o => {
             const d = Math.abs(o.mesh.position.x - p.x);
             if (d < bestD) { bestD = d; best = o; }
           });
           if (best) {
             const ok = deliverItemToOrder(best, {
-              kind: 'dish', id: slot.dish.matched.id, name: slot.dish.matched.name,
-              icon: slot.dish.matched.icon, mode: slot.dish.mode, sauce: slot.dish.sauce,
+              kind: 'dish', id: dish.matched.id, name: dish.matched.name,
+              icon: dish.matched.icon, mode: dish.mode, sauce: dish.sauceProgress >= 0.99 ? dish.sauce : null,
             });
-            if (ok) { scene.remove(slot.dish.mesh); slot.dish = null; }
-            else slot.dish.mesh.position.copy(slot.pos);
+            if (ok) { scene.remove(dish.mesh); slot.dish = null; }
+            else dish.mesh.position.copy(slot.pos);
           } else {
-            slot.dish.mesh.position.copy(slot.pos);
+            dish.mesh.position.copy(slot.pos);
           }
         } else {
-          if (overTray && !slot.dish.matched) showToast('還沒組合成完整餐點喔！', '#fca5a5');
-          slot.dish.mesh.position.copy(slot.pos);
+          if ((overTray || cardOrder) && !dish.matched) showToast('還沒組合成完整菜單料理喔！', '#fca5a5');
+          dish.mesh.position.copy(slot.pos);
         }
       }
 
-      // --- DRINKS ZONE: DROP EMPTY CUP ---
+      // --- DRINKS ZONE ---
       else if (dragState.type === 'empty_cup') {
         scene.remove(dragState.mesh);
         const spot = drinkFillSpots.find(sp => !sp.cup && Math.hypot(sp.worldPos.x - p.x, sp.worldPos.z - p.z) < 0.95);
@@ -2536,56 +2642,52 @@
           persistSave();
           const cupMesh = createDrinkCup3D(dragState.mode, spot.drinkId, 0.05, false);
           cupMesh.position.copy(spot.worldPos);
-          const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.8, 12), new THREE.MeshBasicMaterial({ visible: false }));
-          hit.position.y = 0.35;
-          hit.userData = { interact: 'filled_cup', source: 'fill', idx: drinkFillSpots.indexOf(spot) };
-          cupMesh.add(hit);
-          scene.add(cupMesh);
+          const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.85, 12), new THREE.MeshBasicMaterial({ visible: false }));
+          hit.position.y = 0.35; hit.userData = { interact: 'filled_cup', source: 'fill', idx: drinkFillSpots.indexOf(spot) };
+          cupMesh.add(hit); scene.add(cupMesh);
           spot.cup = { mode: dragState.mode, drinkId: spot.drinkId, mesh: cupMesh, fill: 0, pouring: true, ready: false, sealed: false };
           spot.streamMesh.visible = true;
           audio.pour();
         }
       }
-
-      // --- DRINKS ZONE: DROP FILLED CUP ---
       else if (dragState.type === 'filled_cup') {
         const cup = dragState.cup;
         const overTrash = Math.hypot(p.x - (ZONE_X[2] + drinkTrashMesh.position.x), p.z - drinkTrashMesh.position.z) < 1.05;
-        const overSealer = Math.hypot(p.x - sealerSpot.worldPos.x, p.z - sealerSpot.worldPos.z) < 1.0;
+        const overSealer = Math.hypot(p.x - sealerSpot.worldPos.x, p.z - sealerSpot.worldPos.z) < 1.05;
         const trayRect = document.getElementById('serving-tray-bar').getBoundingClientRect();
-        const overTray = e.clientY >= trayRect.top - 20;
+        const overTray = e.clientY >= trayRect.top - 18 && e.clientY <= trayRect.bottom + 5;
+        const cardOrder = findOrderCardAtPoint(e.clientX, e.clientY);
 
         if (overTrash) {
           scene.remove(cup.mesh);
-          if (dragState.source === 'fill') drinkFillSpots[dragState.idx].cup = null;
-          else sealerSpot.cup = null;
-          audio.trash();
-          showToast('已丟棄飲料', '#cbd5e1');
+          if (dragState.source === 'fill') drinkFillSpots[dragState.idx].cup = null; else sealerSpot.cup = null;
+          audio.trash(); showToast('已丟棄飲料', '#cbd5e1');
         } else if (overSealer && cup.mode === 'takeout' && !cup.sealed && !sealerSpot.cup) {
-          // Move into Cup Sealer!
           if (dragState.source === 'fill') drinkFillSpots[dragState.idx].cup = null;
           cup.mesh.position.copy(sealerSpot.worldPos);
           cup.mesh.children[cup.mesh.children.length - 1].userData = { interact: 'filled_cup', source: 'sealer', idx: 0 };
-          cup.sealing = true;
-          sealerSpot.cup = cup;
-          sealerSpot.timer = 0.65;
+          cup.sealing = true; sealerSpot.cup = cup; sealerSpot.timer = 0.65;
           audio.sealer();
+        } else if (cardOrder && cup.ready) {
+          const dr = DRINKS.find(d => d.id === cup.drinkId);
+          const ok = deliverItemToOrder(cardOrder, { kind: 'drink', id: dr.id, name: dr.name, icon: dr.icon, mode: cup.mode });
+          if (ok) {
+            scene.remove(cup.mesh);
+            if (dragState.source === 'fill') drinkFillSpots[dragState.idx].cup = null; else sealerSpot.cup = null;
+          } else cup.mesh.position.copy(dragState.origPos);
         } else if (overTray) {
           if (cup.mode === 'takeout' && !cup.sealed) {
-            audio.hotWarn();
-            showToast('外帶飲料要先放進封口機壓膜喔！', '#fca5a5');
+            audio.hotWarn(); showToast('外帶飲料要先放進封口機壓膜喔！', '#fca5a5');
             cup.mesh.position.copy(dragState.origPos);
-          } else if (cup.ready) {
-            window.quickMoveDrinkToTray(dragState.source, dragState.idx);
-          } else {
-            cup.mesh.position.copy(dragState.origPos);
-          }
+          } else if (cup.ready) window.quickMoveDrinkToTray(dragState.source, dragState.idx);
+          else cup.mesh.position.copy(dragState.origPos);
         } else {
           cup.mesh.position.copy(dragState.origPos);
         }
       }
 
       dragState = null;
+      renderOrderBar();
     }
 
     function selectFurniture(item) {
@@ -2602,16 +2704,23 @@
       for (let i = 0; i < count; i++) {
         const puff = new THREE.Mesh(
           new THREE.SphereGeometry(0.06 + Math.random() * 0.04, 6, 6),
-          new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.42 })
+          new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.4 })
         );
-        puff.position.set(x + (Math.random() - 0.5) * 0.35, 1.06, z + (Math.random() - 0.5) * 0.35);
+        puff.position.set(x + (Math.random() - 0.5) * 0.35, 1.08, z + (Math.random() - 0.5) * 0.35);
         scene.add(puff);
         steamParticles.push({ mesh: puff, life: 1.0 });
       }
     }
 
+    function spawnSauceDrop(x, y, z, color) {
+      const d = new THREE.Mesh(new THREE.SphereGeometry(0.032, 6, 6), new THREE.MeshBasicMaterial({ color }));
+      d.position.set(x + (Math.random() - 0.5) * 0.06, y, z + (Math.random() - 0.5) * 0.06);
+      scene.add(d);
+      sauceDrops.push({ mesh: d, vy: -2.4 });
+    }
+
     // =========================================================================
-    // 13. 3D PROJECTED OVERLAY & MAIN ANIMATION LOOP
+    // 11. 3D PROJECTED OVERLAY & MAIN LOOP
     // =========================================================================
     const overlayEl = document.getElementById('overlay-layer');
     function projectToScreen(vec3) {
@@ -2629,8 +2738,8 @@
     function renderProjectedOverlay() {
       if (!threeReady) return;
       let html = '';
+      const activePayload = getActiveDeliveringPayload();
 
-      // Zone 1 Kitchen Labels & Two-Sided Cooking Indicators
       if (Math.abs(camCurrentX - ZONE_X[1]) < 4) {
         binMeshes.forEach(hit => {
           const ing = INGREDIENTS.find(i => i.id === hit.userData.ingId);
@@ -2642,50 +2751,76 @@
         });
 
         griddleItems.forEach(item => {
-          const p = projectToScreen(new THREE.Vector3(item.mesh.position.x, 1.38, item.mesh.position.z));
+          const p = projectToScreen(new THREE.Vector3(item.mesh.position.x, 1.42, item.mesh.position.z));
           if (!p.visible) return;
-          const readyScoop = (item.baseType === 'cheese' && item.sideA >= 55) || (item.sideA >= 60 && item.sideB >= 60) || item.sideA >= 135 || item.sideB >= 135;
-          const isBurnt = item.sideA >= 135 || item.sideB >= 135;
+          const matched = matchDishFromIngredients(item.components);
+          const nameTag = matched ? matched.name : (item.components.length > 1 ? item.components.map(c => INGREDIENTS.find(x => x.id === c)?.name).join('+') : '');
+          const isDwell = dragState && dragState.type === 'spatula' && dragState.dwellItem === item && dragState.dwellTimer > 0.03;
+          const dwellPct = isDwell ? Math.min(100, Math.round((dragState.dwellTimer / 0.35) * 100)) : 0;
+          const isSaucing = dragState && dragState.type === 'sauce' && dragState.pouringTarget === item;
+          const saucePct = Math.min(100, Math.round(item.sauceProgress * 100));
+
           html += `<div class="cook-pill-wrap" style="left:${p.x}px;top:${p.y}px">
-            ${readyScoop ? `<div class="scoop-pulse px-1.5 py-0.5 rounded-full text-[9px] font-black text-white shadow ${isBurnt ? 'bg-red-600' : 'bg-emerald-600'}">${isBurnt ? '焦!鏟去丟' : '⛏可鏟起'}</div>` : ''}
+            ${isDwell ? `<div class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-black shadow">⛏ 鏟起 ${dwellPct}%</div>` : ''}
+            ${isSaucing ? `<div class="w-20 bg-black/85 rounded-lg p-1 border border-amber-300 shadow">
+              <div class="text-[9px] font-black text-amber-200 text-center">加${SAUCES.find(s=>s.id===item.sauce)?.name} ${saucePct}%</div>
+              <div class="w-full h-1.5 bg-stone-700 rounded-full overflow-hidden mt-0.5"><div style="width:${saucePct}%;background:#fbbf24" class="h-full"></div></div>
+            </div>` : ''}
+            ${nameTag ? `<div class="px-1.5 py-0.5 rounded bg-amber-950/90 text-amber-200 text-[9px] font-black border border-amber-400/50">${nameTag}${item.sauceProgress >= 1 ? ' ✓醬' : ''}</div>` : ''}
             <div class="flex items-center gap-1 bg-black/75 px-1.5 py-0.5 rounded-full border border-white/25">
-              <span class="w-2.5 h-2.5 rounded-full" style="background:${sideColor(item.sideA)}" title="正面"></span>
-              <span class="w-2.5 h-2.5 rounded-full" style="background:${sideColor(item.sideB)}" title="反面"></span>
+              <span class="w-2.5 h-2.5 rounded-full" style="background:${sideColor(item.sideA)}"></span>
+              <span class="w-2.5 h-2.5 rounded-full" style="background:${sideColor(item.sideB)}"></span>
             </div>
           </div>`;
         });
 
-        // Quick "放上托盤" button on finished assembly dishes
+        // Fusion floating preview label
+        if (dragState && dragState.fusionTarget && dragState.fusionLabel) {
+          const fp = projectToScreen(new THREE.Vector3(dragState.fusionTarget.mesh.position.x, 1.75, dragState.fusionTarget.mesh.position.z));
+          if (fp.visible) {
+            html += `<div class="bin-label" style="left:${fp.x}px;top:${fp.y}px;background:#fef08a;color:#92400e;border:1.5px solid #f59e0b">＋ 融合為 ${dragState.fusionLabel}</div>`;
+          }
+        }
+
+        // Assembly Slots: Saucing Progress Bar + Quick Tray Button
         assemblySlots.forEach(slot => {
-          if (slot.dish && slot.dish.matched) {
-            const p = projectToScreen(new THREE.Vector3(slot.pos.x, 1.48, slot.pos.z));
-            if (p.visible) {
-              html += `<button onclick="window.quickMoveDishToTray(${slot.idx})" class="quick-tray-btn" style="left:${p.x}px;top:${p.y}px">${slot.dish.matched.name} → 托盤</button>`;
-            }
+          if (!slot.dish) return;
+          const d = slot.dish;
+          const p = projectToScreen(new THREE.Vector3(slot.pos.x, 1.56, slot.pos.z));
+          if (!p.visible) return;
+          const isSaucing = dragState && dragState.type === 'sauce' && dragState.pouringTarget === d;
+          if (isSaucing) {
+            const pct = Math.min(100, Math.round(d.sauceProgress * 100));
+            html += `<div class="cook-pill-wrap" style="left:${p.x}px;top:${p.y}px">
+              <div class="w-20 bg-black/85 rounded-lg p-1 border border-amber-300 shadow">
+                <div class="text-[9px] font-black text-amber-200 text-center">加${SAUCES.find(s=>s.id===d.sauce)?.name} ${pct}%</div>
+                <div class="w-full h-1.5 bg-stone-700 rounded-full overflow-hidden mt-0.5"><div style="width:${pct}%;background:#fbbf24" class="h-full"></div></div>
+              </div>
+            </div>`;
+          } else if (d.matched && !(dragState && dragState.type === 'assembly_dish' && dragState.slotIdx === slot.idx)) {
+            const sTag = d.sauceProgress >= 1 ? '·' + (SAUCES.find(s => s.id === d.sauce)?.name || '') : '';
+            html += `<button onclick="window.quickMoveDishToTray(${slot.idx})" class="quick-tray-btn" style="left:${p.x}px;top:${p.y}px">${d.matched.name}${sTag} → 托盤</button>`;
           }
         });
 
-        // Takeout customer badges at counter
         orders.filter(o => o.mode === 'takeout').forEach(o => {
-          const p = projectToScreen(new THREE.Vector3(o.mesh.position.x, 2.95, o.mesh.position.z));
-          if (p.visible) {
-            html += `<div class="cust-badge" style="left:${p.x}px;top:${p.y}px">#${String(o.seq).padStart(2,'0')} 外帶</div>`;
-          }
+          const p = projectToScreen(new THREE.Vector3(o.mesh.position.x, 2.98, o.mesh.position.z));
+          if (!p.visible) return;
+          const isMatch = doesOrderAcceptPayload(o, activePayload);
+          html += `<div class="cust-badge ${isMatch ? 'match-glow' : ''}" style="left:${p.x}px;top:${p.y}px">${isMatch ? '⬇ 放這裡出餐！' : '#' + String(o.seq).padStart(2,'0') + ' 外帶'}</div>`;
         });
       }
 
-      // Zone 0 Seating Area Customer Badges
       if (Math.abs(camCurrentX - ZONE_X[0]) < 4) {
         orders.filter(o => o.mode === 'dinein').forEach(o => {
           const p = projectToScreen(new THREE.Vector3(o.mesh.position.x, 1.65, o.mesh.position.z));
-          if (p.visible) {
-            const txt = o.state === 'eating' ? '😋 用餐中' : `#${String(o.seq).padStart(2,'0')} ${o.tableNum}桌`;
-            html += `<div class="cust-badge" style="left:${p.x}px;top:${p.y}px">${txt}</div>`;
-          }
+          if (!p.visible) return;
+          const isMatch = doesOrderAcceptPayload(o, activePayload);
+          const txt = o.state === 'eating' ? '😋 用餐中' : (isMatch ? '⬇ 放這裡送餐！' : `#${String(o.seq).padStart(2,'0')} ${o.tableNum}桌`);
+          html += `<div class="cust-badge ${isMatch ? 'match-glow' : ''}" style="left:${p.x}px;top:${p.y}px">${txt}</div>`;
         });
       }
 
-      // Zone 2 Drinks Bar Labels & Quick Tray Buttons
       if (Math.abs(camCurrentX - ZONE_X[2]) < 4) {
         drinkCupStacks.forEach(hit => {
           const p = projectToScreen(hit.userData.worldPos);
@@ -2702,13 +2837,9 @@
           if (!sp.cup) return;
           const p = projectToScreen(new THREE.Vector3(sp.worldPos.x, 1.7, sp.worldPos.z));
           if (!p.visible) return;
-          if (sp.cup.pouring) {
-            html += `<div class="bin-label" style="left:${p.x}px;top:${p.y}px">裝杯中...</div>`;
-          } else if (sp.cup.mode === 'takeout' && !sp.cup.sealed) {
-            html += `<div class="bin-label" style="left:${p.x}px;top:${p.y}px;background:#fef08a">請拖去封口</div>`;
-          } else if (sp.cup.ready) {
-            html += `<button onclick="window.quickMoveDrinkToTray('fill', ${idx})" class="quick-tray-btn" style="left:${p.x}px;top:${p.y}px">內用完成 → 托盤</button>`;
-          }
+          if (sp.cup.pouring) html += `<div class="bin-label" style="left:${p.x}px;top:${p.y}px">裝杯中...</div>`;
+          else if (sp.cup.mode === 'takeout' && !sp.cup.sealed) html += `<div class="bin-label" style="left:${p.x}px;top:${p.y}px;background:#fef08a">請拖去封口</div>`;
+          else if (sp.cup.ready) html += `<button onclick="window.quickMoveDrinkToTray('fill', ${idx})" class="quick-tray-btn" style="left:${p.x}px;top:${p.y}px">內用完成 → 托盤</button>`;
         });
 
         if (sealerSpot.cup && sealerSpot.cup.ready) {
@@ -2727,80 +2858,143 @@
       const dt = Math.min(0.08, (now - lastTime) / 1000 || 0.016);
       lastTime = now;
 
-      // Smooth spring camera pan between 3 zones
-      const targetX = ZONE_X[currentZone];
-      camCurrentX += (targetX - camCurrentX) * Math.min(1, dt * 8.5);
+      // Smooth camera pan
+      camCurrentX += (ZONE_X[currentZone] - camCurrentX) * Math.min(1, dt * 8.5);
       camera.position.set(camCurrentX, camera.userData.camY, camera.userData.camZ);
       camera.lookAt(camCurrentX, 0.75, camera.userData.lookZ);
 
-      // Continuous dynamic oil sizzle sound
       audio.setSizzleLevel(currentZone === 1 ? griddleItems.length : 0);
 
-      // Update Griddle Two-Sided Cooking & Flip Animations
+      // --- SPATULA DWELL-TO-SCOOP (HOLD STILL 0.35s) ---
+      if (dragState && dragState.type === 'spatula' && !dragState.carriedItem) {
+        const bx = dragState.mesh.position.x, bz = dragState.mesh.position.z - 0.26;
+        const hovered = griddleItems.find(it => Math.hypot(it.mesh.position.x - bx, it.mesh.position.z - bz) < 0.62);
+        if (hovered) {
+          if (dragState.dwellItem !== hovered) { dragState.dwellItem = hovered; dragState.dwellTimer = 0; }
+          dragState.dwellTimer += dt;
+          if (dragState.dwellTimer >= 0.35) {
+            // SCOOP!
+            dragState.carriedItem = hovered;
+            dragState.dwellItem = null; dragState.dwellTimer = 0;
+            griddleItems = griddleItems.filter(x => x !== hovered);
+            scene.remove(hovered.mesh);
+            hovered.mesh.position.set(0, 0.05, 0);
+            spatulaCarrySlot.add(hovered.mesh);
+            audio.scoop();
+            const isBurnt = hovered.sideA >= 135 || hovered.sideB >= 135;
+            showToast(isBurnt ? '鏟起焦掉食材，拖到垃圾桶！' : '已鏟起！可盛盤或與其他食材融合', isBurnt ? '#fca5a5' : '#86efac');
+          }
+        } else {
+          dragState.dwellItem = null; dragState.dwellTimer = 0;
+        }
+      }
+
+      // --- SAUCE POURING ANIMATION + PROGRESS BAR (0 -> 100% in 0.7s) ---
+      if (dragState && dragState.type === 'sauce') {
+        const bp = dragState.mesh.position;
+        const sObj = SAUCES.find(s => s.id === dragState.sauceId);
+        // Check griddle items or assembly dishes below nozzle
+        let target = griddleItems.find(it => Math.hypot(it.mesh.position.x - bp.x, it.mesh.position.z - bp.z) < 0.75);
+        let isAssembly = false;
+        if (!target) {
+          const slot = assemblySlots.find(s => s.dish && Math.hypot(s.pos.x - bp.x, s.pos.z - bp.z) < 0.85);
+          if (slot) { target = slot.dish; isAssembly = true; }
+        }
+        dragState.pouringTarget = target || null;
+
+        if (target) {
+          // Tilt bottle downward + rhythmic squeeze wobble!
+          dragState.mesh.rotation.z = 2.65 + Math.sin(now * 0.035) * 0.16;
+          if (target.sauce !== dragState.sauceId) {
+            target.sauce = dragState.sauceId;
+            target.sauceProgress = 0;
+          }
+          if (target.sauceProgress < 1) {
+            target.sauceProgress = Math.min(1, target.sauceProgress + dt / 0.7);
+            dragState.squirtCooldown -= dt;
+            if (dragState.squirtCooldown <= 0) {
+              dragState.squirtCooldown = 0.14;
+              audio.squirt();
+              spawnSauceDrop(bp.x, bp.y - 0.3, bp.z, sObj.color);
+            }
+            // Update 3D glossy sauce ribbon on target
+            if (isAssembly) {
+              if (target.sauceRibbon) target.foodGroup.remove(target.sauceRibbon);
+              target.sauceRibbon = createSauceRibbon3D(target.sauce, target.sauceProgress);
+              target.sauceRibbon.scale.setScalar(0.86); target.sauceRibbon.position.y = 0.08;
+              target.foodGroup.add(target.sauceRibbon);
+            } else {
+              if (target.sauceRibbon) target.mesh.remove(target.sauceRibbon);
+              target.sauceRibbon = createSauceRibbon3D(target.sauce, target.sauceProgress);
+              target.mesh.add(target.sauceRibbon);
+            }
+            if (target.sauceProgress >= 1) {
+              audio.sauceDone();
+              showToast('✓ 已加滿 ' + sObj.name + '！', '#86efac');
+            }
+          }
+        } else {
+          dragState.mesh.rotation.z = 0.35;
+        }
+      }
+
+      // Update Sauce Droplets
+      for (let i = sauceDrops.length - 1; i >= 0; i--) {
+        const d = sauceDrops[i];
+        d.mesh.position.y += d.vy * dt;
+        if (d.mesh.position.y < 0.98) { scene.remove(d.mesh); sauceDrops.splice(i, 1); }
+      }
+
+      // Update Griddle Cooking & Flip Animations
       griddleItems.forEach(item => {
         if (item.flipCooldown > 0) item.flipCooldown -= dt;
         if (item.jiggleTimer > 0) {
           item.jiggleTimer -= dt;
-          item.mesh.position.y = 0.98 + Math.sin(item.jiggleTimer * 50) * 0.04;
+          item.mesh.position.y = 0.98 + Math.sin(item.jiggleTimer * 48) * 0.045;
         }
         if (item.flipAnim > 0) {
-          item.flipAnim = Math.max(0, item.flipAnim - dt * 3.0);
+          item.flipAnim = Math.max(0, item.flipAnim - dt * 3.1);
           const t = 1 - item.flipAnim;
-          item.mesh.position.y = 0.98 + Math.sin(t * Math.PI) * 0.58;
+          item.mesh.position.y = 0.98 + Math.sin(t * Math.PI) * 0.6;
           item.mesh.rotation.x = item.startRotX + (item.targetRotX - item.startRotX) * t;
         }
+        const isCheeseOnly = item.components.length === 1 && item.components[0] === 'cheese';
+        const rate = isCheeseOnly ? 26 : 13.0;
+        if (isCheeseOnly) { item.sideA += rate * dt; item.sideB = item.sideA; }
+        else if (item.downSide === 'A') item.sideA += rate * dt;
+        else item.sideB += rate * dt;
 
-        // Cook ONLY the side touching the hot iron!
-        const rate = item.baseType === 'cheese' ? 28 : 13.5;
-        if (item.baseType === 'cheese') {
-          item.sideA += rate * dt; item.sideB = item.sideA;
-        } else if (item.downSide === 'A') {
-          item.sideA += rate * dt;
-        } else {
-          item.sideB += rate * dt;
-        }
-
-        const stepA = Math.floor(item.sideA / 20);
-        const stepB = Math.floor(item.sideB / 20);
+        const stepA = Math.floor(item.sideA / 22), stepB = Math.floor(item.sideB / 22);
         if (stepA !== item.lastTexStepA || stepB !== item.lastTexStepB) {
           item.lastTexStepA = stepA; item.lastTexStepB = stepB;
-          refreshFoodTextures(item);
+          rebuildGriddleItemVisual(item);
         }
-
-        if (Math.random() < dt * 2.5) {
-          spawnSteamBurst(item.mesh.position.x, item.mesh.position.z, 1);
-        }
+        if (Math.random() < dt * 2.4) spawnSteamBurst(item.mesh.position.x, item.mesh.position.z, 1);
       });
 
-      // Update Steam Particles
+      // Update Steam
       for (let i = steamParticles.length - 1; i >= 0; i--) {
         const p = steamParticles[i];
-        p.life -= dt * 1.1;
-        p.mesh.position.y += dt * 0.65;
-        p.mesh.material.opacity = Math.max(0, p.life * 0.38);
+        p.life -= dt * 1.1; p.mesh.position.y += dt * 0.65;
+        p.mesh.material.opacity = Math.max(0, p.life * 0.36);
         if (p.life <= 0) { scene.remove(p.mesh); steamParticles.splice(i, 1); }
       }
 
-      // Update Drinks Pouring & Sealer Animation
+      // Drinks Pouring & Sealer
       drinkFillSpots.forEach(sp => {
         if (sp.cup && sp.cup.pouring) {
           sp.cup.fill += dt / 1.25;
           if (sp.cup.fill >= 1) {
-            sp.cup.fill = 1;
-            sp.cup.pouring = false;
-            sp.streamMesh.visible = false;
+            sp.cup.fill = 1; sp.cup.pouring = false; sp.streamMesh.visible = false;
             sp.cup.ready = (sp.cup.mode === 'dinein');
-            // Rebuild cup visual with full liquid
             const pos = sp.cup.mesh.position.clone();
             const ud = sp.cup.mesh.children[sp.cup.mesh.children.length - 1].userData;
             scene.remove(sp.cup.mesh);
             const nm = createDrinkCup3D(sp.cup.mode, sp.cup.drinkId, 1, false);
             nm.position.copy(pos);
-            const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.8, 12), new THREE.MeshBasicMaterial({ visible: false }));
+            const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.85, 12), new THREE.MeshBasicMaterial({ visible: false }));
             hit.position.y = 0.35; hit.userData = ud; nm.add(hit);
-            scene.add(nm);
-            sp.cup.mesh = nm;
-            audio.clink();
+            scene.add(nm); sp.cup.mesh = nm; audio.clink();
           }
         }
       });
@@ -2811,23 +3005,20 @@
         sealerSpot.pressHead.position.y = 1.28 - Math.sin(t * Math.PI) * 0.42;
         sealerSpot.ledMesh.material.color.set(t > 0 ? '#f59e0b' : '#4ade80');
         if (sealerSpot.timer <= 0) {
-          sealerSpot.cup.sealing = false;
-          sealerSpot.cup.sealed = true;
-          sealerSpot.cup.ready = true;
+          sealerSpot.cup.sealing = false; sealerSpot.cup.sealed = true; sealerSpot.cup.ready = true;
           const pos = sealerSpot.cup.mesh.position.clone();
           const ud = sealerSpot.cup.mesh.children[sealerSpot.cup.mesh.children.length - 1].userData;
           scene.remove(sealerSpot.cup.mesh);
           const nm = createDrinkCup3D('takeout', sealerSpot.cup.drinkId, 1, true);
           nm.position.copy(pos);
-          const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.8, 12), new THREE.MeshBasicMaterial({ visible: false }));
+          const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.85, 12), new THREE.MeshBasicMaterial({ visible: false }));
           hit.position.y = 0.35; hit.userData = ud; nm.add(hit);
-          scene.add(nm);
-          sealerSpot.cup.mesh = nm;
-          showToast('封口完成！可放上托盤', '#86efac');
+          scene.add(nm); sealerSpot.cup.mesh = nm;
+          showToast('封口完成！可放上托盤或直拖訂單卡', '#86efac');
         }
       }
 
-      // Update Customers & Orders
+      // Customers & Orders
       if (shopOpen) {
         spawnTimer -= dt;
         if (spawnTimer <= 0 && orders.length < 5) {
@@ -2843,13 +3034,9 @@
           customerHighlightRing.visible = true;
           customerHighlightRing.position.set(o.mesh.position.x, o.mesh.position.y + 0.05, o.mesh.position.z);
         }
-
         if (o.state === 'checkin') {
           o.checkinTimer -= dt;
-          if (o.checkinTimer <= 0) {
-            o.state = 'seated';
-            o.mesh.position.set(o.seat.seatPos.x, 0.15, o.seat.seatPos.z);
-          }
+          if (o.checkinTimer <= 0) { o.state = 'seated'; o.mesh.position.set(o.seat.seatPos.x, 0.15, o.seat.seatPos.z); }
         } else if (o.state === 'eating') {
           o.eatTimer -= dt;
           o.mesh.position.y = 0.15 + Math.abs(Math.sin(now * 0.008)) * 0.08;
@@ -2857,8 +3044,7 @@
         } else {
           o.patience -= dt;
           if (o.patience <= 0) {
-            combo = 0;
-            audio.trash();
+            combo = 0; audio.trash();
             showToast(`#${String(o.seq).padStart(2,'0')} ${o.char.name} 等太久離開了...`, '#fca5a5');
             removeOrder(o);
           }
@@ -2866,18 +3052,12 @@
       }
 
       uiRefreshTimer += dt;
-      if (uiRefreshTimer >= 0.45) {
-        uiRefreshTimer = 0;
-        renderOrderBar();
-      }
+      if (uiRefreshTimer >= 0.45) { uiRefreshTimer = 0; renderOrderBar(); }
 
       renderer.render(scene, camera);
       renderProjectedOverlay();
     }
 
-    // =========================================================================
-    // 14. INITIALIZE THREE.JS SAFELY
-    // =========================================================================
     function initThreeEngine() {
       try {
         const canvas = document.getElementById('game-canvas');
@@ -2895,8 +3075,7 @@
         pointer = new THREE.Vector2();
         dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.0);
 
-        // Global Lighting covering all 3 zones
-        scene.add(new THREE.HemisphereLight(0xfff6e8, 0x3b3029, 0.85));
+        scene.add(new THREE.HemisphereLight(0xfff6e8, 0x3b3029, 0.88));
         const keyLight = new THREE.DirectionalLight(0xfff1d6, 1.05);
         keyLight.position.set(2, 12, 6);
         keyLight.castShadow = true;
@@ -2905,22 +3084,23 @@
 
         initTextures();
 
-        // Shared Drop Ring & Customer Highlight Ring
         dropRingMesh = new THREE.Mesh(
           new THREE.RingGeometry(0.34, 0.44, 24),
           new THREE.MeshBasicMaterial({ color: '#fde047', side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
         );
-        dropRingMesh.rotation.x = -Math.PI / 2;
-        dropRingMesh.visible = false;
-        scene.add(dropRingMesh);
+        dropRingMesh.rotation.x = -Math.PI / 2; dropRingMesh.visible = false; scene.add(dropRingMesh);
 
         customerHighlightRing = new THREE.Mesh(
           new THREE.RingGeometry(0.42, 0.56, 24),
-          new THREE.MeshBasicMaterial({ color: '#fbbf24', side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+          new THREE.MeshBasicMaterial({ color: '#4ade80', side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
         );
-        customerHighlightRing.rotation.x = -Math.PI / 2;
-        customerHighlightRing.visible = false;
-        scene.add(customerHighlightRing);
+        customerHighlightRing.rotation.x = -Math.PI / 2; customerHighlightRing.visible = false; scene.add(customerHighlightRing);
+
+        fusionHighlightRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.45, 0.58, 24),
+          new THREE.MeshBasicMaterial({ color: '#f59e0b', side: THREE.DoubleSide, transparent: true, opacity: 0.92 })
+        );
+        fusionHighlightRing.rotation.x = -Math.PI / 2; fusionHighlightRing.visible = false; scene.add(fusionHighlightRing);
 
         buildSeatingZone();
         buildKitchenZone();
@@ -2946,7 +3126,6 @@
       }
     }
 
-    // Boot Sequence: Bind ALL UI events FIRST so controls never freeze
     window.addEventListener('DOMContentLoaded', () => {
       bindEarlyUIEvents();
       loadThreeWithFallback(0, initThreeEngine, showFatalDiagnostic);
